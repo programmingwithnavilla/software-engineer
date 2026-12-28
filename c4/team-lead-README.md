@@ -31,6 +31,33 @@
 | 19 | [سامانه هماهنگ‌سازی پشتیبان‌گیری و بازیابی چندمنطقه‌ای](#19-multi-region-backup-and-recovery) | قابلیت بازیابی و مدیریت بحران | Backup Integrity Verifier |
 | 20 | [سامانه رزرو موجودی چندانباره و تخصیص کالا](#20-multi-warehouse-inventory-reservation) | تراکنش توزیع‌شده و جبران خطا | Allocation Planner |
 
+**تمرین‌های جدید (۲۱ تا ۴۰)**
+
+هر لینک به صورت مسئله و پنج نمودار کامل در مجموعهٔ جدید می‌رود.
+
+| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 |
+| ---: | --- | --- | --- |
+| 21 | [مدیریت اعتراض و بازگشت اجباری وجه](./c4-team-lead-21-40/README.md#21-chargeback-and-dispute-management) | چرخه پرونده، مهلت پاسخ و ثبت مالی | Transition Policy |
+| 22 | [گردش کار احراز هویت مشتری](./c4-team-lead-21-40/README.md#22-kyc-case-management) | ارکستراسیون بررسی هویت، تصمیم نسخه‌دار و داده حساس | Policy Evaluator |
+| 23 | [حواله بین‌المللی و تبدیل ارز](./c4-team-lead-21-40/README.md#23-cross-border-remittance) | Quote زمان‌دار، FX، مسیر تسویه و نتیجه نامعلوم | Payout State Policy |
+| 24 | [موتور محاسبه مالیات و صدور فاکتور](./c4-team-lead-21-40/README.md#24-tax-and-invoice-calculation-engine) | قانون نسخه‌دار، rounding و بازتولید تاریخی | Rounding Policy |
+| 25 | [سامانه حق دسترسی مبتنی بر قرارداد](./c4-team-lead-21-40/README.md#25-contract-entitlement-service) | مجوز مبتنی بر محصول، مصرف سهمیه و تغییر قرارداد | Quota Guard |
+| 26 | [سامانه رخداد حسابرسی چندمستاجری](./c4-team-lead-21-40/README.md#26-multi-tenant-audit-log) | تمامیت رخداد، جست‌وجو و retention | Integrity Sealer |
+| 27 | [هماهنگ‌سازی حذف داده شخصی](./c4-team-lead-21-40/README.md#27-privacy-erasure-orchestration) | Data inventory، حذف توزیع‌شده و اثبات تکمیل | Erasure Policy |
+| 28 | [پردازش سند و استخراج متن](./c4-team-lead-21-40/README.md#28-document-ingestion-and-ocr) | پردازش فایل سنگین، صف چندمرحله‌ای و کیفیت | Result Aggregator |
+| 29 | [مخزن Artifact نرم‌افزاری](./c4-team-lead-21-40/README.md#29-software-artifact-registry) | Content addressability، تغییرناپذیری و زنجیره تأمین | Reference Guard |
+| 30 | [سامانه مدیریت تنظیمات توزیع‌شده](./c4-team-lead-21-40/README.md#30-distributed-configuration-service) | نسخه تنظیمات، پخش سریع و سازگاری rollout | Generation Resolver |
+| 31 | [سرویس هماهنگی قفل و Lease توزیع‌شده](./c4-team-lead-21-40/README.md#31-distributed-lock-and-lease-coordination) | Linearizability، fencing و تحمل partition | Lease Transition Policy |
+| 32 | [پلتفرم بررسی و تعدیل محتوا](./c4-team-lead-21-40/README.md#32-content-moderation-platform) | پردازش ناهم‌زمان، تصمیم نسخه‌دار و صف انسانی | Decision Policy |
+| 33 | [پلتفرم پیشنهاد شخصی‌سازی‌شده](./c4-team-lead-21-40/README.md#33-personalized-recommendation-platform) | Candidate retrieval، ranking و تازگی ویژگی‌ها | Eligibility Filter |
+| 34 | [پلتفرم ذخیره‌سازی اشیای توزیع‌شده](./c4-team-lead-21-40/README.md#34-distributed-object-storage-platform) | Multipart upload، durability و metadata consistency | Durability Guard |
+| 35 | [پلتفرم مهاجرت Schema دیتابیس](./c4-team-lead-21-40/README.md#35-database-schema-migration-platform) | Online migration، Backfill و سازگاری چندنسخه‌ای | Stage Transition Policy |
+| 36 | [پلتفرم مدیریت Incident و On-call](./c4-team-lead-21-40/README.md#36-incident-management-platform) | Deduplication هشدار، هماهنگی پاسخ و timeline | Escalation Policy |
+| 37 | [پلتفرم پردازش جریان رویداد](./c4-team-lead-21-40/README.md#37-stream-processing-platform) | Event time، checkpoint، replay و اثر نهایی یکتا | Window State Engine |
+| 38 | [مدیریت چرخه گواهی و mTLS](./c4-team-lead-21-40/README.md#38-certificate-lifecycle-platform) | صدور و چرخش امن گواهی، ابطال و continuity | Issuance Policy |
+| 39 | [پلتفرم DNS مدیریت‌شده](./c4-team-lead-21-40/README.md#39-managed-dns-platform) | کنترل تغییر Zone، توزیع authoritative و TTL | Record Set Validator |
+| 40 | [پلتفرم خرید سازمانی و تأمین‌کننده](./c4-team-lead-21-40/README.md#40-supplier-procurement-platform) | استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای | Submission Policy |
+
 ## روش پاسخ‌گویی در آزمون
 
 - مرز سامانه و فرض‌های بار، خطا و مسئولیت بیرونی را تعیین کنید.
