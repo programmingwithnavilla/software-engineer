@@ -1,0 +1,34 @@
+// C2 Container — EV Charging Session Orchestration
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Driver App</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Starts and tracks charging</FONT></TD></TR></TABLE>>];
+"node-b" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Charging Station</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Controls connector and emits<BR/>meter</FONT></TD></TR></TABLE>>];
+"node-c" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Payment System</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Collects finalized charge</FONT></TD></TR></TABLE>>];
+"node-d" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Station Operator</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Reviews station issues</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Software system boundary"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-api" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Charging API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Spring Boot]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Session and driver operations</FONT></TD></TR></TABLE>>];
+"node-station" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Station Gateway</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Go Service]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Maintains device protocol<BR/>connection</FONT></TD></TR></TABLE>>];
+"node-stream" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Meter Event Stream</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Kafka]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Durable meter and status<BR/>events</FONT></TD></TR></TABLE>>];
+"node-session" [label=<<TABLE BORDER="1" COLOR="#0A7069" BGCOLOR="#0A7069" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Session Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Coordinates charging<BR/>lifecycle</FONT></TD></TR></TABLE>>];
+"node-db" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Charging DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Sessions tariff and<BR/>settlement</FONT></TD></TR></TABLE>>];
+"node-meter" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Meter Store</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>Time-series DB]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Ordered measurement history</FONT></TD></TR></TABLE>>];
+"node-bill" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Billing Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Finalizes charge after meter<BR/>validation</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-api" [label="1. Start stop status /\nHTTPS"];
+"node-d" -> "node-api" [label="2. Review / HTTPS"];
+"node-api" -> "node-db" [label="3. Commits session intent\n/ SQL"];
+"node-b" -> "node-station" [label="4. Device event / TLS\nWebSocket"];
+"node-station" -> "node-stream" [label="5. Appends events / Kafka"];
+"node-stream" -> "node-session" [label="6. Consumes / Kafka"];
+"node-session" -> "node-db" [label="7. CAS session transition\n/ SQL"];
+"node-session" -> "node-station" [label="8. Sends command / gRPC", constraint=false];
+"node-station" -> "node-b" [label="9. Start or stop command\n/ TLS WebSocket", constraint=false];
+"node-session" -> "node-meter" [label="10. Stores readings / RPC"];
+"node-bill" -> "node-db" [label="11. Claims closed session\n/ SQL"];
+"node-bill" -> "node-meter" [label="12. Reads meter range /\nRPC"];
+"node-bill" -> "node-c" [label="13. Idempotent charge /\nHTTPS"];
+"node-db" -> "node-stream" [label="14. Session command outbox\n/ CDC", constraint=false];
+}

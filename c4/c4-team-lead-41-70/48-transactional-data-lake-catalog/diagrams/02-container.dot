@@ -1,0 +1,27 @@
+// C2 Container — Transactional Data Lake Table Catalog
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Query Engines</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Read pinned table snapshots</FONT></TD></TR></TABLE>>];
+"node-b" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Writer Engines</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Commit new data files</FONT></TD></TR></TABLE>>];
+"node-c" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Lake Operator</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Controls retention and GC</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Software system boundary"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-catalog" [label=<<TABLE BORDER="1" COLOR="#0A7069" BGCOLOR="#0A7069" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Catalog API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Service]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Resolves snapshots and<BR/>commits</FONT></TD></TR></TABLE>>];
+"node-meta" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Catalog DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>Consensus SQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Current pointer and history</FONT></TD></TR></TABLE>>];
+"node-objects" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Data Lake Storage</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Object<BR/>Storage]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Immutable data and manifests</FONT></TD></TR></TABLE>>];
+"node-gc" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Lifecycle Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Collects unreferenced objects</FONT></TD></TR></TABLE>>];
+"node-comp" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Compaction Coordinator</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Plans file rewrite</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-catalog" [label="1. Snapshot lookup / REST"];
+"node-b" -> "node-catalog" [label="2. Commit / REST"];
+"node-b" -> "node-objects" [label="3. Writes candidate data\n/ HTTPS"];
+"node-a" -> "node-objects" [label="4. Reads pinned data /\nHTTPS"];
+"node-catalog" -> "node-meta" [label="5. CAS pointer / SQL"];
+"node-catalog" -> "node-objects" [label="6. Checks manifest /\nHTTPS"];
+"node-c" -> "node-catalog" [label="7. Retention and pins /\nHTTPS"];
+"node-gc" -> "node-meta" [label="8. Reads active\nreferences / SQL"];
+"node-gc" -> "node-objects" [label="9. Removes safe\ncandidates / HTTPS"];
+"node-comp" -> "node-catalog" [label="10. Commits compaction /\nREST"];
+}

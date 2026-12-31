@@ -1,0 +1,30 @@
+// C2 Container — Reverse Logistics and Return Management
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Customer</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Requests return and tracks<BR/>status</FONT></TD></TR></TABLE>>];
+"node-b" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Warehouse Inspector</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Records condition and<BR/>disposition</FONT></TD></TR></TABLE>>];
+"node-c" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Carrier</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Transports return parcel</FONT></TD></TR></TABLE>>];
+"node-d" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Order and Payment<BR/>System</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Verifies order and refunds</FONT></TD></TR></TABLE>>];
+"node-e" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Inventory System</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Restocks approved items</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Software system boundary"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-api" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Return API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Spring Boot]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">RMA and inspection endpoints</FONT></TD></TR></TABLE>>];
+"node-db" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Return DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Item state and operations</FONT></TD></TR></TABLE>>];
+"node-queue" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Return Event Stream</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Kafka]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Durable carrier and<BR/>inspection events</FONT></TD></TR></TABLE>>];
+"node-workflow" [label=<<TABLE BORDER="1" COLOR="#0A7069" BGCOLOR="#0A7069" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Return Workflow</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Coordinates refund and<BR/>restock</FONT></TD></TR></TABLE>>];
+"node-carrier" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Carrier Adapter</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Creates label and receives<BR/>status</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-api" [label="1. RMA and status / HTTPS"];
+"node-b" -> "node-api" [label="2. Inspection / HTTPS"];
+"node-api" -> "node-db" [label="3. Commits request / SQL"];
+"node-api" -> "node-d" [label="4. Order eligibility /\nHTTPS"];
+"node-carrier" -> "node-db" [label="5. Claims label and\ntracking / SQL"];
+"node-carrier" -> "node-c" [label="6. Creates and checks\nlabel / HTTPS"];
+"node-db" -> "node-queue" [label="7. Outbox / CDC"];
+"node-queue" -> "node-workflow" [label="8. Consumes / Kafka"];
+"node-workflow" -> "node-db" [label="9. Records item\ntransition / SQL", constraint=false];
+"node-workflow" -> "node-d" [label="10. Refund and status /\nHTTPS"];
+"node-workflow" -> "node-e" [label="11. Restock operation /\nHTTPS"];
+}

@@ -1,0 +1,25 @@
+// C2 Container — Multiplayer Game Matchmaking
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Player Client</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Queues party and accepts<BR/>match</FONT></TD></TR></TABLE>>];
+"node-b" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Game Session Allocator</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Allocates game server</FONT></TD></TR></TABLE>>];
+"node-c" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Game Operator</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Configures skill and region<BR/>rules</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Software system boundary"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-api" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Match API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Go Service]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Queue and acceptance<BR/>operations</FONT></TD></TR></TABLE>>];
+"node-queue" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Ticket Index</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Redis<BR/>Sorted Sets]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Searchable skill region<BR/>tickets</FONT></TD></TR></TABLE>>];
+"node-matcher" [label=<<TABLE BORDER="1" COLOR="#0A7069" BGCOLOR="#0A7069" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Match Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Go Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Builds and claims proposals</FONT></TD></TR></TABLE>>];
+"node-db" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Match State DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Authoritative ticket and<BR/>match</FONT></TD></TR></TABLE>>];
+"node-allocation" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Allocation Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Go Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Reserves game server</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-api" [label="1. Enqueue or accept /\nHTTPS"];
+"node-c" -> "node-api" [label="2. Policy updates / HTTPS"];
+"node-api" -> "node-db" [label="3. Commits ticket / SQL"];
+"node-api" -> "node-queue" [label="4. Updates projection /\nRESP"];
+"node-matcher" -> "node-queue" [label="5. Searches candidates /\nRESP"];
+"node-matcher" -> "node-db" [label="6. Claims tickets\natomically / SQL"];
+"node-allocation" -> "node-db" [label="7. Claims match / SQL"];
+"node-allocation" -> "node-b" [label="8. Requests server / gRPC"];
+}

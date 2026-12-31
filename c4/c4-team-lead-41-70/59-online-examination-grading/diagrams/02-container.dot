@@ -1,0 +1,29 @@
+// C2 Container — Online Examination and Grading
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Candidate</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Answers and submits exam</FONT></TD></TR></TABLE>>];
+"node-b" [label=<<TABLE BORDER="1" COLOR="#132F55" BGCOLOR="#132F55" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Exam Author</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Publishes rubric and reviews<BR/>grade</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Software system boundary"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-exam" [label=<<TABLE BORDER="1" COLOR="#0A7069" BGCOLOR="#0A7069" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Exam API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Spring Boot]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Attempt and answer operations</FONT></TD></TR></TABLE>>];
+"node-author" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Authoring API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Spring Boot]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Versioned exam and rubric</FONT></TD></TR></TABLE>>];
+"node-db" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Exam DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Attempt state and answers</FONT></TD></TR></TABLE>>];
+"node-queue" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Grading Queue</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Kafka]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Durable submitted attempts</FONT></TD></TR></TABLE>>];
+"node-grader" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Grading Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Calculates versioned grades</FONT></TD></TR></TABLE>>];
+"node-review" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Review Console</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — React SPA]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Exam and manual grading view</FONT></TD></TR></TABLE>>];
+"node-expiry" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Submission Deadline<BR/>Worker</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Java Worker]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Finalizes expired attempts</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-exam" [label="1. Autosave and submit /\nHTTPS"];
+"node-b" -> "node-review" [label="2. Browser / HTTPS"];
+"node-review" -> "node-author" [label="3. Exam publishing /\nHTTPS"];
+"node-author" -> "node-db" [label="4. Commits exam version /\nSQL"];
+"node-exam" -> "node-db" [label="5. Stores answers and\nsubmit / SQL"];
+"node-db" -> "node-queue" [label="6. Submit outbox / CDC"];
+"node-queue" -> "node-grader" [label="7. Consumes / Kafka"];
+"node-grader" -> "node-db" [label="8. Commits grade / SQL", constraint=false];
+"node-review" -> "node-exam" [label="9. Manual review / HTTPS"];
+"node-expiry" -> "node-db" [label="10. Claims due attempts /\nSQL"];
+"node-expiry" -> "node-exam" [label="11. Requests idempotent\nfinalize / gRPC"];
+}

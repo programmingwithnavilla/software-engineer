@@ -1,0 +1,28 @@
+// C3 Component — Credential Issuer in Dynamic Secret Leasing Platform
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-c" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Target Database or API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Creates revocable credentials</FONT></TD></TR></TABLE>>];
+"node-api" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Lease API</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Spring Boot]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Authenticates and accepts<BR/>request</FONT></TD></TR></TABLE>>];
+"node-db" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Lease Metadata DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Roles lease references and<BR/>states</FONT></TD></TR></TABLE>>];
+"node-vault" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Encrypted Secret Vault</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — KMS-backed Store]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Protected short-lived results</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Container boundary — Credential Issuer"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-listener" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Issue Handler</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Receives authorized intent</FONT></TD></TR></TABLE>>];
+"node-service" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Issuance Service</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Coordinates issuance and<BR/>reconciliation</FONT></TD></TR></TABLE>>];
+"node-policy" [label=<<TABLE BORDER="1" COLOR="#218579" BGCOLOR="#CBEDE3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153E42" POINT-SIZE="15"><B>Lease Policy</B></FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="11">Evaluates role and TTL</FONT></TD></TR></TABLE>>];
+"node-adapter" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Target Adapter</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java / TLS]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Creates scoped credential</FONT></TD></TR></TABLE>>];
+"node-vaultClient" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Vault Client</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Stores encrypted response<BR/>temporarily</FONT></TD></TR></TABLE>>];
+"node-repo" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Lease Repository</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java / JDBC]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Commits issue state</FONT></TD></TR></TABLE>>];
+}
+"node-api" -> "node-listener" [label="1. gRPC"];
+"node-listener" -> "node-service" [label="2. Processes issue"];
+"node-service" -> "node-policy" [label="3. Validates scope"];
+"node-service" -> "node-adapter" [label="4. Creates unique\ncredential"];
+"node-adapter" -> "node-c" [label="5. TLS"];
+"node-service" -> "node-vaultClient" [label="6. Protects result"];
+"node-vaultClient" -> "node-vault" [label="7. HTTPS"];
+"node-service" -> "node-repo" [label="8. Persists reference"];
+"node-repo" -> "node-db" [label="9. SQL"];
+}

@@ -1,0 +1,24 @@
+// C3 Component — Metric Ingest API in Multi-tenant Time-series Metrics
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Monitoring Agents</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Send metric samples</FONT></TD></TR></TABLE>>];
+"node-stream" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Sample Stream</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Kafka]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Durable sample partition</FONT></TD></TR></TABLE>>];
+"node-hot" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Hot TSDB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>Time-series DB]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Recent samples and series<BR/>index</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Container boundary — Metric Ingest API"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-handler" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Remote Write Handler</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Go]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Parses compressed batches</FONT></TD></TR></TABLE>>];
+"node-canon" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Label Canonicalizer</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Go]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Builds stable series identity</FONT></TD></TR></TABLE>>];
+"node-guard" [label=<<TABLE BORDER="1" COLOR="#218579" BGCOLOR="#CBEDE3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153E42" POINT-SIZE="15"><B>Cardinality Guard</B></FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="10">[Component — Go]</FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="11">Approves new series</FONT></TD></TR></TABLE>>];
+"node-series" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Series Registry Client</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Go]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Atomic namespace reservation</FONT></TD></TR></TABLE>>];
+"node-publisher" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Sample Publisher</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Go]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Appends accepted samples</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-handler" [label="1. HTTPS"];
+"node-handler" -> "node-canon" [label="2. Canonicalizes labels"];
+"node-handler" -> "node-guard" [label="3. Checks new series"];
+"node-guard" -> "node-series" [label="4. Reserves identity"];
+"node-series" -> "node-hot" [label="5. RPC"];
+"node-handler" -> "node-publisher" [label="6. Publishes accepted\nbatch"];
+"node-publisher" -> "node-stream" [label="7. Kafka"];
+}

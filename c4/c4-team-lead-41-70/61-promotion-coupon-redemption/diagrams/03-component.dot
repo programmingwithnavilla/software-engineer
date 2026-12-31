@@ -1,0 +1,24 @@
+// C3 Component — Pricing API in Promotion and Coupon Redemption
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-a" [label=<<TABLE BORDER="1" COLOR="#495F72" BGCOLOR="#495F72" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Checkout Service</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[External System]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Checks discounts and reserves<BR/>coupon</FONT></TD></TR></TABLE>>];
+"node-cache" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Rule Snapshot Cache</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Redis]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Immutable active rules</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Container boundary — Pricing API"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-handler" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Pricing Handler</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Validates basket context</FONT></TD></TR></TABLE>>];
+"node-loader" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Rule Loader</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Loads versioned rules</FONT></TD></TR></TABLE>>];
+"node-elig" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Eligibility Filter</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Checks applicable promotion</FONT></TD></TR></TABLE>>];
+"node-engine" [label=<<TABLE BORDER="1" COLOR="#218579" BGCOLOR="#CBEDE3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153E42" POINT-SIZE="15"><B>Discount Composition<BR/>Engine</B></FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="11">Applies stacking and<BR/>precedence</FONT></TD></TR></TABLE>>];
+"node-round" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Rounding Allocator</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Balances discount lines</FONT></TD></TR></TABLE>>];
+"node-quote" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Quote Token Issuer</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Signs price and rule snapshot</FONT></TD></TR></TABLE>>];
+}
+"node-a" -> "node-handler" [label="1. HTTPS"];
+"node-handler" -> "node-loader" [label="2. Loads active rules"];
+"node-loader" -> "node-cache" [label="3. RESP"];
+"node-handler" -> "node-elig" [label="4. Evaluates eligibility"];
+"node-elig" -> "node-engine" [label="5. Eligible rules"];
+"node-engine" -> "node-round" [label="6. Allocates net discount"];
+"node-handler" -> "node-quote" [label="7. Signs immutable quote"];
+}

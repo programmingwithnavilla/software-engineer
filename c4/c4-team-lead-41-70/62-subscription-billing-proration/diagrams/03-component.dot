@@ -1,0 +1,23 @@
+// C3 Component — Billing Worker in Subscription Billing and Proration
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-db" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Billing DB</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Plans subscriptions invoices</FONT></TD></TR></TABLE>>];
+"node-queue" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Billing Queue</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Kafka]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Durable scheduled items</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Container boundary — Billing Worker"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-handler" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Billing Item Handler</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Consumes subscription period</FONT></TD></TR></TABLE>>];
+"node-service" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Invoice Service</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Coordinates invoice assembly</FONT></TD></TR></TABLE>>];
+"node-calc" [label=<<TABLE BORDER="1" COLOR="#218579" BGCOLOR="#CBEDE3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153E42" POINT-SIZE="15"><B>Proration Calculator</B></FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="11">Computes interval-weighted<BR/>adjustment</FONT></TD></TR></TABLE>>];
+"node-price" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Price Resolver</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Loads pinned price timeline</FONT></TD></TR></TABLE>>];
+"node-repo" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Invoice Repository</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Java / JDBC]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Commits immutable invoice</FONT></TD></TR></TABLE>>];
+}
+"node-queue" -> "node-handler" [label="1. Kafka"];
+"node-handler" -> "node-service" [label="2. Runs billing item"];
+"node-service" -> "node-price" [label="3. Loads plan intervals"];
+"node-price" -> "node-repo" [label="4. Reads prices"];
+"node-service" -> "node-calc" [label="5. Computes prorated\nlines"];
+"node-service" -> "node-repo" [label="6. Commits invoice and\neffect"];
+"node-repo" -> "node-db" [label="7. SQL"];
+}

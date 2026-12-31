@@ -58,6 +58,10 @@
 | 39 | [پلتفرم DNS مدیریت‌شده](../c4-team-lead-21-40/README.md#39-managed-dns-platform) | کنترل تغییر Zone، توزیع authoritative و TTL | Record Set Validator |
 | 40 | [پلتفرم خرید سازمانی و تأمین‌کننده](../c4-team-lead-21-40/README.md#40-supplier-procurement-platform) | استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای | Submission Policy |
 
+**تمرین‌های ۴۱ تا ۷۰**
+
+[مشاهده ۳۰ سناریوی جدید همراه نمودارهای C1 تا C4، ERD و ADR مستقل](../c4-team-lead-41-70/README.md)
+
 ## روش پاسخ‌گویی در آزمون
 
 - مرز سامانه و فرض‌های بار، خطا و مسئولیت بیرونی را تعیین کنید.

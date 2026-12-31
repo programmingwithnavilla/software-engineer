@@ -1,0 +1,30 @@
+// C3 Component — Partition Broker in Durable Message Broker
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", pad=0.24, margin=0, nodesep=0.44, ranksep=0.75, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=10, color="#526B83", fontcolor="#344E64", penwidth=1.5, arrowsize=0.78];
+"node-gateway" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Broker Gateway</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Go Service]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Routes producer and fetch<BR/>requests</FONT></TD></TR></TABLE>>];
+"node-replicas" [label=<<TABLE BORDER="1" COLOR="#205D93" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Follower Brokers</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container — Rust Services]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Replicate partition log</FONT></TD></TR></TABLE>>];
+"node-log" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Segment Store</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store — Local<BR/>NVMe]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Append-only log segments</FONT></TD></TR></TABLE>>];
+"node-state" [label=<<TABLE BORDER="1" COLOR="#23656C" BGCOLOR="#23656C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Metadata Store</B></FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="10">[Container / data store —<BR/>Consensus KV]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="11">Topic and group state</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+ label="Container boundary — Partition Broker"; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#8AA8BF"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"node-handler" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Partition Request<BR/>Handler</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Validates producer epoch</FONT></TD></TR></TABLE>>];
+"node-append" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Log Appender</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Appends records in order</FONT></TD></TR></TABLE>>];
+"node-commit" [label=<<TABLE BORDER="1" COLOR="#218579" BGCOLOR="#CBEDE3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153E42" POINT-SIZE="15"><B>Commit Watermark</B></FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="10">[Component — Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#153E42" POINT-SIZE="11">Computes quorum-safe visible<BR/>offset</FONT></TD></TR></TABLE>>];
+"node-replicate" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Replica Coordinator</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Tracks follower<BR/>acknowledgement</FONT></TD></TR></TABLE>>];
+"node-fetch" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Fetch Reader</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Serves committed range</FONT></TD></TR></TABLE>>];
+"node-repo" [label=<<TABLE BORDER="1" COLOR="#99B9D2" BGCOLOR="#E4F0FA" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9"><TR><TD WIDTH="185"><FONT COLOR="#153753" POINT-SIZE="15"><B>Segment Repository</B></FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="10">[Component — Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#153753" POINT-SIZE="11">Reads and writes durable<BR/>segments</FONT></TD></TR></TABLE>>];
+}
+"node-gateway" -> "node-handler" [label="1. RPC"];
+"node-handler" -> "node-append" [label="2. Appends batch"];
+"node-append" -> "node-repo" [label="3. Writes sequential log"];
+"node-append" -> "node-replicate" [label="4. Replicates batch"];
+"node-replicate" -> "node-replicas" [label="5. TCP"];
+"node-replicate" -> "node-commit" [label="6. Reports replicated\noffsets"];
+"node-commit" -> "node-handler" [label="7. Returns committed\noffset", constraint=false];
+"node-handler" -> "node-fetch" [label="8. Fetches visible range"];
+"node-fetch" -> "node-repo" [label="9. Reads up to watermark"];
+"node-repo" -> "node-log" [label="10. Disk"];
+"node-handler" -> "node-state" [label="11. Checks metadata epoch\n/ RPC"];
+}
