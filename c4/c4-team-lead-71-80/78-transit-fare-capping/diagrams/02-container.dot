@@ -1,0 +1,23 @@
+digraph G {
+graph [rankdir=TB, bgcolor="#FFFFFF", fontname="Arial", fontcolor="#153454", fontsize=18, label="78   /   C2   Containers     /     Transit Fare Capping", labelloc=t, labeljust=l, pad=0.30, nodesep=0.48, ranksep=0.67, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=11, color="#536D86", fontcolor="#314D68", penwidth=1.45, arrowsize=0.78];
+"u" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Fare Validator</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[External system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Buffers boarding events</FONT></TD></TR></TABLE>>];
+"o" [label=<<TABLE BORDER="0" BGCOLOR="#193957" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Rider</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Checks fare breakdown</FONT></TD></TR></TABLE>>];
+"s" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Account Ledger</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[External system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Accepts unique adjustments</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+label=""; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#89A5BE"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"g" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Tap Gateway</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Go]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Validates device batches</FONT></TD></TR></TABLE>>];
+"d" [label=<<TABLE BORDER="0" BGCOLOR="#265D70" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Journey Store</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Store / Partitioned SQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Keeps taps and fare revisions</FONT></TD></TR></TABLE>>];
+"x" [label=<<TABLE BORDER="0" BGCOLOR="#087568" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Fare Processor</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / JVM]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Reprices affected days</FONT></TD></TR></TABLE>>];
+"w" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Adjustment Sender</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Go]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Delivers pending differences</FONT></TD></TR></TABLE>>];
+"v" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Rider API</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Go]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Explains charges</FONT></TD></TR></TABLE>>];
+}
+"u" -> "g" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>1. Batch / HTTPS</TD></TR></TABLE>>];
+"g" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>2. Insert taps / SQL</TD></TR></TABLE>>];
+"x" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>3. Reprice day / SQL</TD></TR></TABLE>>];
+"w" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>4. Claim delta / SQL</TD></TR></TABLE>>];
+"w" -> "s" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>5. Post adjustment /<BR/>HTTPS</TD></TR></TABLE>>];
+"o" -> "v" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>6. Statement / HTTPS</TD></TR></TABLE>>];
+"v" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>7. Read breakdown /<BR/>SQL</TD></TR></TABLE>>];
+}

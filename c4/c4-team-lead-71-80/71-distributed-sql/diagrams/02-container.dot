@@ -1,0 +1,25 @@
+digraph G {
+graph [rankdir=TB, bgcolor="#FFFFFF", fontname="Arial", fontcolor="#153454", fontsize=18, label="71   /   C2   Containers     /     Distributed SQL Execution", labelloc=t, labeljust=l, pad=0.30, nodesep=0.48, ranksep=0.67, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=11, color="#536D86", fontcolor="#314D68", penwidth=1.45, arrowsize=0.78];
+"u" [label=<<TABLE BORDER="0" BGCOLOR="#193957" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Analyst</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Runs analytical queries</FONT></TD></TR></TABLE>>];
+"s" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Data Lake</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[External system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Hosts versioned input</FONT></TD></TR></TABLE>>];
+"o" [label=<<TABLE BORDER="0" BGCOLOR="#193957" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Platform Operator</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Controls query budgets</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+label=""; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#89A5BE"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"g" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>SQL Gateway</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Go]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Authenticates and pages<BR/>results</FONT></TD></TR></TABLE>>];
+"x" [label=<<TABLE BORDER="0" BGCOLOR="#087568" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Stage Coordinator</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / JVM]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Plans and seals stages</FONT></TD></TR></TABLE>>];
+"w" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Task Executors</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Scan and aggregate partitions</FONT></TD></TR></TABLE>>];
+"d" [label=<<TABLE BORDER="0" BGCOLOR="#265D70" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Query Journal</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Store / PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Tracks epochs and winners</FONT></TD></TR></TABLE>>];
+"b" [label=<<TABLE BORDER="0" BGCOLOR="#265D70" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Exchange Store</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Store / Object storage]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Holds immutable blocks</FONT></TD></TR></TABLE>>];
+}
+"u" -> "g" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>1. SQL / HTTPS</TD></TR></TABLE>>];
+"o" -> "g" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>2. Limits / HTTPS</TD></TR></TABLE>>];
+"g" -> "x" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>3. Plan or cancel /<BR/>gRPC</TD></TR></TABLE>>];
+"x" -> "w" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>4. Dispatch / gRPC</TD></TR></TABLE>>];
+"w" -> "x" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>5. Report block / gRPC</TD></TR></TABLE>>];
+"x" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>6. Commit winner / SQL</TD></TR></TABLE>>];
+"w" -> "s" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>7. Scan / HTTPS</TD></TR></TABLE>>];
+"w" -> "b" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>8. Read or spill / S3</TD></TR></TABLE>>];
+"g" -> "b" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>9. Fetch sealed pages<BR/>/ S3</TD></TR></TABLE>>];
+}

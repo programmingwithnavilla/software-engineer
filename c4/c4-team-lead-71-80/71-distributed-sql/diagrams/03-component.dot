@@ -1,0 +1,24 @@
+digraph G {
+graph [rankdir=TB, bgcolor="#FFFFFF", fontname="Arial", fontcolor="#153454", fontsize=18, label="71   /   C3   Components     /     Stage Coordinator", labelloc=t, labeljust=l, pad=0.30, nodesep=0.48, ranksep=0.48, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=11, color="#536D86", fontcolor="#314D68", penwidth=1.45, arrowsize=0.78];
+"g" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>SQL Gateway</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Go]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Authenticates and pages<BR/>results</FONT></TD></TR></TABLE>>];
+"w" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Task Executors</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Rust]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Scan and aggregate partitions</FONT></TD></TR></TABLE>>];
+"d" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Query Journal</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Store / PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Tracks epochs and winners</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+label=""; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#89A5BE"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"a" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Plan Builder</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Component]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Pins splits and budget</FONT></TD></TR></TABLE>>];
+"h" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Attempt Scheduler</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Component]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Issues fenced attempts</FONT></TD></TR></TABLE>>];
+"p" [label=<<TABLE BORDER="0" BGCOLOR="#087568" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Winner Selector</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Component]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Chooses one output per task</FONT></TD></TR></TABLE>>];
+"r" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Stage Repository</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Component]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Commits winners atomically</FONT></TD></TR></TABLE>>];
+"f" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Report Handler</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Component]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Validates block metadata</FONT></TD></TR></TABLE>>];
+}
+"g" -> "a" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>1. Query / gRPC</TD></TR></TABLE>>];
+"a" -> "h" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>2. Stage DAG</TD></TR></TABLE>>];
+"h" -> "w" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>3. Task / gRPC</TD></TR></TABLE>>];
+"w" -> "f" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>4. Attempt / gRPC</TD></TR></TABLE>>];
+"f" -> "p" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>5. Candidate</TD></TR></TABLE>>];
+"p" -> "r" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>6. Conditional write</TD></TR></TABLE>>];
+"r" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>7. Transaction / SQL</TD></TR></TABLE>>];
+"h" -> "r" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>8. Persist lease</TD></TR></TABLE>>];
+}

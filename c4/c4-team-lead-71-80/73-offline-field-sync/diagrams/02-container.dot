@@ -1,0 +1,21 @@
+digraph G {
+graph [rankdir=TB, bgcolor="#FFFFFF", fontname="Arial", fontcolor="#153454", fontsize=18, label="73   /   C2   Containers     /     Offline Field Survey Sync", labelloc=t, labeljust=l, pad=0.30, nodesep=0.48, ranksep=0.67, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=11, color="#536D86", fontcolor="#314D68", penwidth=1.45, arrowsize=0.78];
+"u" [label=<<TABLE BORDER="0" BGCOLOR="#193957" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Inspector</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Collects field readings</FONT></TD></TR></TABLE>>];
+"o" [label=<<TABLE BORDER="0" BGCOLOR="#193957" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Supervisor</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Resolves conflicting values</FONT></TD></TR></TABLE>>];
+"s" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Asset Directory</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[External system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Owns field assignments</FONT></TD></TR></TABLE>>];
+subgraph cluster_scope {
+label=""; labelloc=t; labeljust=l; fontname="Arial"; fontsize=14; fontcolor="#416785"; color="#89A5BE"; style="rounded,dashed"; penwidth=1.6; margin=18;
+"m" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Field App</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Mobile + SQLite]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Stores edits and sync cursor</FONT></TD></TR></TABLE>>];
+"x" [label=<<TABLE BORDER="0" BGCOLOR="#087568" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Sync Service</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Go]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Merges changes and serves<BR/>deltas</FONT></TD></TR></TABLE>>];
+"g" [label=<<TABLE BORDER="0" BGCOLOR="#205D93" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Review Portal</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Container / Web app]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Displays conflicting values</FONT></TD></TR></TABLE>>];
+"d" [label=<<TABLE BORDER="0" BGCOLOR="#265D70" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Survey Journal</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Store / PostgreSQL]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Holds records and change feed</FONT></TD></TR></TABLE>>];
+}
+"u" -> "m" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>1. Edit / device UI</TD></TR></TABLE>>];
+"m" -> "x" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>2. Push and pull /<BR/>HTTPS</TD></TR></TABLE>>];
+"o" -> "g" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>3. Inspect / HTTPS</TD></TR></TABLE>>];
+"g" -> "x" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>4. Resolve / HTTPS</TD></TR></TABLE>>];
+"x" -> "s" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>5. Check scope / RPC</TD></TR></TABLE>>];
+"x" -> "d" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>6. Commit changes /<BR/>SQL</TD></TR></TABLE>>];
+}

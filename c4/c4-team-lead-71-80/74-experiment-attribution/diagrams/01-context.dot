@@ -1,0 +1,12 @@
+digraph G {
+graph [rankdir=LR, bgcolor="#FFFFFF", fontname="Arial", fontcolor="#153454", fontsize=18, label="74   /   C1   System context     /     Online Experiment Attribution", labelloc=t, labeljust=l, pad=0.30, nodesep=0.48, ranksep=0.67, splines=polyline, newrank=true];
+node [shape=plain, fontname="Arial", fontsize=12];
+edge [fontname="Arial", fontsize=11, color="#536D86", fontcolor="#314D68", penwidth=1.45, arrowsize=0.78];
+"u" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Event SDK</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[External system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Emits product events</FONT></TD></TR></TABLE>>];
+"o" [label=<<TABLE BORDER="0" BGCOLOR="#193957" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Product Analyst</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Person]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Compares experiment variants</FONT></TD></TR></TABLE>>];
+"s" [label=<<TABLE BORDER="0" BGCOLOR="#506579" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Assignment Service</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[External system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Owns experiment membership</FONT></TD></TR></TABLE>>];
+"x" [label=<<TABLE BORDER="0" BGCOLOR="#087568" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD WIDTH="185"><FONT COLOR="#FFFFFF" POINT-SIZE="15"><B>Online Experiment<BR/>Attribution</B></FONT></TD></TR><TR><TD><FONT COLOR="#E9F7FF" POINT-SIZE="11">[Software system]</FONT></TD></TR><TR><TD><FONT COLOR="#FFFFFF" POINT-SIZE="12">Exposure deduplication / Late<BR/>events</FONT></TD></TR></TABLE>>];
+"u" -> "x" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>1. Sends views and<BR/>purchases</TD></TR></TABLE>>];
+"o" -> "x" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>2. Reads cohort<BR/>reports</TD></TR></TABLE>>];
+"x" -> "s" [label=<<TABLE BORDER="0" BGCOLOR="#FFFFFF" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD>3. Reads assignment<BR/>snapshots</TD></TR></TABLE>>];
+}
