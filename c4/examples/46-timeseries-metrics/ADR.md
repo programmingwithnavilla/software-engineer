@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Observability Platform
 - **Scope** — Metric Ingest API / Cardinality Guard
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - نمونه‌ها بر tenant و fingerprint تقسیم و با timestamp در block ذخیره شوند.
 - metadata sealed و checksum قبل از lifecycle انتقال ثبت شود. query از tier مناسب resolution بخواند.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+کلید series علاوه بر tenant و fingerprint باید canonical labels را کنترل کند تا collision منجر به ادغام سری‌ها نشود. rollup باید آمار قابل ادغام مانند sum/count داشته باشد؛ میانگین میانگین‌ها بدون وزن معتبر نیست.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | cardinality burst | tenant متجاوز باعث اختلال tenant دیگر نشود. |
 | late sample | conflict با policy مشخص و replay بی‌اثر باشد. |
 | load | 2M sample/s با p95 ACK ≤150ms. |
+| دو bucket ۲ و ۸ نمونه با میانگین متفاوت | rollup بزرگ‌تر میانگین وزنی برابر raw محاسبه کند و سری همنام tenant دیگر وارد نشود. |
+| Query هم‌زمان با ingest | در ۲ میلیون sample/s و ۸ هزار query/s، p95 ACK کمتر از ۱۵۰ms و p95 query محدود یک‌ساعته کمتر از ۷۰۰ms باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 شروع tenant کم‌بار، مقایسه aggregate raw و rollup و فعال‌سازی retention مرحله‌ای.
+
+**معیار عبور rollout**
+
+پیش از حذف raw قدیمی، checksum block، پوشش بازه و برابری aggregate raw/rollup در نمونه‌ها تأیید شود.
 
 **Rollback / Recovery**
 

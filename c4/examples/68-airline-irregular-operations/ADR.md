@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Travel Operations و Inventory Integration
 - **Scope** — Rebooking Worker / Alternative Planner
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - همه legهای جایگزین با hold idempotent رزرو شوند. نتیجه unknown query شود.
 - پس از confirmed legs، active itinerary CAS و release مسیر قبلی بر policy. شکست جزئی جبران و review شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Hold هر leg به expiry مستقل و itinerary attempt متصل باشد. CAS active itinerary باید تأیید معتبر تمام legها را در همان generation اثبات کند. release مسیر قدیم فقط با وضعیت confirmed جدید و policy حفظ تعهد انجام شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | second leg fails | اولین hold release شود و مسیر قبلی طبق policy حفظ گردد. |
 | concurrent choices | فقط یک itinerary active commit شود. |
 | regional storm | 50k booking/min با age budget و rate limit. |
+| A confirm شود و B پس از timeout نتیجه قطعی ناموفق دهد | مسیر قبلی تا سیاست مجاز حفظ و A با compensation مجاز یا review تعیین تکلیف شود. itinerary نیمه‌تأیید active نشود. |
+| Storm همراه محدودیت inventory | در ۵۰ هزار booking/min و ۵ هزار alternative search/s در ظرفیت پذیرش، p95 جست‌وجو کمتر از ۱s و p99 شروع rebooking کمتر از ۲ دقیقه؛ itinerary ناپایدار confirmed نشود. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 تمرین disruption مصنوعی، canary مسیر ساده تک-leg، سپس مسیر چند-leg و ابزار manual recovery.
+
+**معیار عبور rollout**
+
+قبل از چند-leg، سنجش disruption مصنوعی، receipt تمام legها و expiry race؛ صفر itinerary ناقص active شرط rollout.
 
 **Rollback / Recovery**
 

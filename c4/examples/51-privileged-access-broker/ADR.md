@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Security Operations و مالک محیط
 - **Scope** — Session Proxy / Session Guard
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ session بدون approval معتبر یا پس از expiry/revoke اجازه ف�
 - proxy پیش از شروع و فرمان حساس state معتبر را کنترل کند و revoke signal اتصال را ببندد.
 - audit با حساسیت داده و state قابل اثبات بسته شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+revocation نباید فقط یک notification در شبکه باشد. proxy برای عملیات حساس expiry کوتاه و مرجع معتبر authorization داشته باشد. اگر کانال revoke قطع شد، scope حساس پس از مهلت تعیین‌شده deny شود. فرمان درحال اجرا طبق قرارداد terminate و audit شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -76,7 +79,9 @@ session بدون approval معتبر یا پس از expiry/revoke اجازه ف�
 | --- | --- |
 | revocation race | فرمان بعد از revoke قطعی پذیرفته نشود. |
 | expired approval | session جدید ایجاد نشود. |
-| load | 30k نشست، terminate p99 ≤3s. |
+| load | 30k نشست، p99 آغاز terminate زیر 3s. |
+| قطع کانال revoke و اجرای فرمان حساس پس از اتمام lease | proxy فرمان تازه نپذیرد و نشست منقضی قابل بازگشایی با token قبلی نباشد. |
+| شروع و terminate نشست تحت بار data plane | در ۲ هزار start/min و ۳۰ هزار نشست فعال، p95 start مجاز در target سالم کمتر از ۸۰۰ms و p99 آغاز terminate کمتر از ۳s باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ session بدون approval معتبر یا پس از expiry/revoke اجازه ف�
 **Rollout**
 
 اول محیط غیرتولید، shadow audit و break-glass کنترل‌شده، سپس JIT production با تمرین revoke.
+
+**معیار عبور rollout**
+
+در محیط غیرتولید دستورهای حساس و قطع channel را آزمایش کنید. صفر فرمان پذیرفته بعد از نقطه revocation معتبر شرط rollout است.
 
 **Rollback / Recovery**
 

@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Media Rights و Security
 - **Scope** — License API / Rights Decision Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ license فقط در محدوده window، territory و entitlement معتبر ص
 - token با content/session و expiry محدود امضا شود. issuance metadata audit شود.
 - پخش‌کننده renewal در پایان TTL انجام دهد. revocation فوری در صورت نیاز با introspection محدود و policy روشن.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+expiry license به حداقل session TTL و انتهای rights window محدود شود. revoke فوری tokenی که offline verify می‌شود تضمین‌پذیر نیست. برای محتوای حساس introspection و policy قطع ارتباط لازم است.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ license فقط در محدوده window، territory و entitlement معتبر ص
 | window close | license جدید یا expiry بعد از پایان rights صادر نشود. |
 | region mismatch | access رد شود. |
 | load | 8k issue/s با p95 ≤60ms. |
+| حقوق محتوا در زمان license معتبر ابطال شود و player آفلاین باشد | رفتار مطابق حداکثر TTL یا قرارداد online check باشد؛ renewal پس از revoke رد شود و هیچ license جدید بعد از window صادر نشود. |
+| Check و صدور هم‌زمان license | در ۱۲۰ هزار check/s و ۸ هزار issue/s، p95 تصمیم license کمتر از ۶۰ms باشد؛ نتیجه حساس فقط با policy معتبر صادر شود. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ license فقط در محدوده window، territory و entitlement معتبر ص
 **Rollout**
 
 shadow policy، مقایسه region/window و canary content محدود. تغییر policy با version افزایشی منتشر شود.
+
+**معیار عبور rollout**
+
+shadow policy روی region/window و expiry margin انجام و license renewal پس از revoke را پیش از rollout contentهای حساس آزمون کنید.
 
 **Rollback / Recovery**
 

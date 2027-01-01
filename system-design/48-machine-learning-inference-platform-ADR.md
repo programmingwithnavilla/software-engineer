@@ -6,7 +6,8 @@
 
 - **Status** — Proposed، پیشنهادی برای تمرین
 - **Date** — 2027-01-01
-- **Decision owner** — تیم مالک سرویس و Technical Team Lead (نقش پیشنهادی)
+- **Last reviewed** — 2027-01-01
+- **Decision owner** — تیم ML Serving و Model Governance (نقش پیشنهادی)
 - **Scope** — pool نسخه‌دار warm و وزن ترافیک کنترل‌شده
 - **Related design** — [صورت مسئله و پاسخ معماری](48-machine-learning-inference-platform-README.md)
 
@@ -52,6 +53,10 @@ Gateway هویت و schema ورودی را کنترل و بر اساس نسخه 
 
 readiness رد یا وزن نسخه سالم در بودجه rollback بازگردد.
 
+**قرارداد اجرایی و مرز سازگاری**
+
+هر inference باید model digest، schema version و deployment generation ثبت‌شده داشته باشد. pool قبل از readiness و warm-up از ترافیک جدا است. routing نسخه جدید نباید در صورت افت ظرفیت، ترافیک را بدون سقف به نسخه دیگر منتقل کند.
+
 ## 5. Consequences — پیامدها و کنترل ریسک
 
 - **مزیت** — نسخه قابل پیگیری و rollback سریع.
@@ -68,7 +73,7 @@ readiness رد یا وزن نسخه سالم در بودجه rollback بازگر
 | آزمون | معیار پذیرش |
 | --- | --- |
 | artifact hash اشتباه یا canary با latency بالا | readiness رد یا وزن نسخه سالم در بودجه rollback بازگردد |
-| Recovery test | همان سناریو را با قطع فرآیند در مرز ثبت نتیجه و سپس بازیابی اجرا کنید. شرط صحت بخش ۴ باید پس از بازیابی نیز برقرار باشد. |
+| Crash پس از تغییر traffic weight قبل از ثبت deployment و stale worker دوباره ready شود | reconciler وزن واقعی را با desired generation تطبیق دهد و artifact ناسازگار به pool فعال وارد نشود. |
 | بار و سطح خدمت | بار پیک و الگوی دسترسی سناریو را اعمال و latency، availability و backlog مرتبط را ثبت کنید. معیارهای اصلی — Availability هدف 99.95% endpoint. p95 inference داخلی مدل نمونه زیر 120ms در بار تعریف‌شده. |
 | Rollback drill | برنامهٔ بازگشت بخش ۷ در محیط آزمایشی اجرا شود. داده و اثرهای پذیرفته‌شده با وضعیت مرجع تطبیق داده شوند. |
 
@@ -78,9 +83,9 @@ readiness رد یا وزن نسخه سالم در بودجه rollback بازگر
 
 **Rollout**
 
-ابتدا قرارداد داده و API سناریو را با پیاده‌سازی پیشنهادی تطبیق دهید و آزمون بازگشت را آماده کنید. آزمون artifact hash اشتباه یا canary با latency بالا با دادهٔ آزمایشی و بدون اثر بیرونی واقعی اجرا شود. نتیجه با قید «readiness رد یا وزن نسخه سالم در بودجه rollback بازگردد» مقایسه شود.
+مدل مرجع با validation schema و warm pool سایه اجرا شود. canary ترافیک پس از مقایسه p95 و metric کیفیت و تست rollback.
 
-ورود ترافیک واقعی با یک گروه محدود و پس از موفقیت آزمون «artifact hash اشتباه یا canary با latency بالا» انجام شود. معیارهای بخش ۲ در هر مرحله سنجیده شوند و در صورت نقض شرط صحت، گسترش انتشار متوقف شود.
+در هر مرحله معیارهای بخش ۲ و آزمون‌های بخش ۶ بررسی شوند. نقض شرط صحت به توقف گسترش منجر می‌شود.
 
 **Rollback / Recovery**
 
@@ -88,7 +93,7 @@ readiness رد یا وزن نسخه سالم در بودجه rollback بازگر
 
 ## 8. Review Trigger — شرایط بازنگری
 
-افت کیفیت مرجع، latency یا اشباع GPU. در بازنگری، مالک تصمیم شاخص‌های بخش ۲ و نتایج جدید آزمون‌های بخش ۶ را بررسی کند.
+افت کیفیت مرجع، latency یا اشباع GPU. عبور از SLO مسئله یا نقض شرط صحت بخش ۴، بازبینی تصمیم را الزامی می‌کند. مالک تصمیم شواهد آزمون بخش ۶ را برای رفع علت ثبت کند.
 
 [بازگشت به صورت مسئله و پاسخ](48-machine-learning-inference-platform-README.md)
 

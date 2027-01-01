@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Charging Operations و Billing
 - **Scope** — Session Worker / Session Transition Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - دستگاه command id ثابت دریافت کند. نتیجه timeout در UNKNOWN و استعلام device باشد.
 - meter sequence و final reading بررسی شود. billing با tariff pinned و operation id واحد اثر بگذارد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+connector epoch فقط با کنترل دستگاه یا استعلام وضعیت authoritative اثر دارد. session takeover بعد از lease expiry بدون اثبات توقف session قبلی مجاز نیست. نمونه meter بر epoch، sequence و session bind شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | double start | فقط یک session connector فعال شود. |
 | reconnect duplicate | sample تکراری انرژی را دو برابر نکند. |
 | missing final reading | charge بدون valid proof نهایی نشود. |
+| دستگاه آفلاین شود و session دیگری بعد از expiry درخواست Start بدهد | تا اثبات idle یا توقف session قبلی، Start تازه رد یا pending بماند. هیچ دو session فعال یا charge با meter نسل دیگر ثبت نشود. |
+| موج reconnect و پردازش reading | در پیک ۴۰ هزار reading/s، p95 پذیرش start کمتر از ۲۵۰ms و p95 نمایش وضعیت دستگاه متصل کمتر از ۵s؛ پاسخ دستگاه و تکمیل پرداخت جدا اندازه‌گیری شوند. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا چند ایستگاه آزمایشی با network failure drill، compare meter و bill، سپس rollout منطقه‌ای.
+
+**معیار عبور rollout**
+
+ایستگاه آزمایشی با قطع برق، reconnect و meter reset را پیش از rollout منطقه‌ای بررسی کنید. evidence نهایی و قبض نمونه‌ها تطبیق داده شود.
 
 **Rollback / Recovery**
 

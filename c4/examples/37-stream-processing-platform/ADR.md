@@ -6,7 +6,8 @@
 
 - **Status** — Proposed، پیشنهادی برای تمرین
 - **Date** — 2027-01-01
-- **Decision owner** — تیم مالک سرویس و معمار فنی دامنه (نقش پیشنهادی)
+- **Last reviewed** — 2027-01-01
+- **Decision owner** — تیم Stream Runtime و مالکان Sink (نقش پیشنهادی)
 - **Scope** — `Stateful Worker` / `Window State Engine`
 - **Related design** — [صورت مسئله و پاسخ معماری](README.md)
 
@@ -49,6 +50,10 @@ checkpoint شامل offset و snapshot consistent است. sink effect فقط د�
 
 پس از replay اثر یکتا و نتیجه پنجره صحیح باشد.
 
+**قرارداد اجرایی و مرز سازگاری**
+
+Checkpoint موفق باید state، offset و مصوبه sink همان epoch را به‌طور سازگار پیوند دهد. Sink فاقد transaction یا idempotent key فقط تضمین at-least-once دارد. watermark قبل از تکمیل ورودی‌های مرتبط جلو نرود.
+
 ## 5. Consequences — پیامدها و کنترل ریسک
 
 - **مزیت** — نتیجه قابل بازسازی با event time.
@@ -68,7 +73,7 @@ checkpoint شامل offset و snapshot consistent است. sink effect فقط د�
 | آزمون | معیار پذیرش |
 | --- | --- |
 | قطع Worker میان sink commit و checkpoint و رخداد دیررس | پس از replay اثر یکتا و نتیجه پنجره صحیح باشد |
-| Recovery test | همان سناریو را با قطع فرآیند در مرز ثبت نتیجه و سپس بازیابی اجرا کنید. شرط صحت بخش ۴ باید پس از بازیابی نیز برقرار باشد. |
+| Sink commit شود اما Coordinator پیش از ثبت checkpoint بمیرد | replay از checkpoint قبلی همان business key یا commit reference را به کار برد؛ aggregate پس از replay با مرجع برابر باشد. |
 | بار و سطح خدمت | بار پیک و الگوی دسترسی سناریو را اعمال و latency، availability و backlog مرتبط را ثبت کنید. معیارهای اصلی — Availability Control Plane هدف 99.9%. پردازش job مستقر در قطع Control Plane ادامه یابد. p99 پردازش event تا sink در steady state کمتر از 5s برای job بدون window انتظار. پنجره event-time زمان جدا دارد. |
 | Rollback drill | برنامهٔ بازگشت بخش ۷ در محیط آزمایشی اجرا شود. داده و اثرهای پذیرفته‌شده با وضعیت مرجع تطبیق داده شوند. |
 
@@ -80,7 +85,9 @@ checkpoint شامل offset و snapshot consistent است. sink effect فقط د�
 
 تیم platform template و semantics sink را مستند کند. تیم job مالک schema، lateness و invariant خروجی باشد. rollout با replay shadow و مقایسه خروجی قبل از تعویض.
 
-ورود ترافیک واقعی با یک گروه محدود و پس از موفقیت آزمون «قطع Worker میان sink commit و checkpoint و رخداد دیررس» انجام شود. معیارهای بخش ۲ در هر مرحله سنجیده شوند و در صورت نقض شرط صحت، گسترش انتشار متوقف شود.
+یک job نمایشی با sink idempotent، داده دیررس و crash coordinator را از چند checkpoint بازپخش کنید. rollout job دارای اثر واقعی پس از تأیید semantics sink.
+
+پس از تأیید معیارهای بخش ۲ و ۶، دامنه اجرا افزایش یابد.
 
 **Rollback / Recovery**
 
@@ -88,7 +95,7 @@ checkpoint شامل offset و snapshot consistent است. sink effect فقط د�
 
 ## 8. Review Trigger — شرایط بازنگری
 
-checkpoint duration یا late event rate از بودجه بگذرد. در بازنگری، مالک تصمیم شاخص‌های بخش ۲ و نتایج جدید آزمون‌های بخش ۶ را بررسی کند.
+checkpoint duration یا late event rate از بودجه بگذرد. عبور از SLO مسئله یا نقض شرط صحت بخش ۴، بازبینی تصمیم را الزامی می‌کند. مالک تصمیم شواهد آزمون بخش ۶ را برای رفع علت ثبت کند.
 
 [بازگشت به صورت مسئله و پاسخ](README.md)
 

@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Edge Platform و مالک origin
 - **Scope** — Edge Cache Node / Cache Generation Guard
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ edge پس از پردازش purge generation نباید نسخه invalidate‌ش
 - edge tombstone را قبل از ack اعمال کند. fetch شروع‌شده قبل از generation حق ذخیره مقدار قدیمی ندارد.
 - miss هم‌زمان یک key coalesce و origin rate-limit شود. unconnected edge طبق staleness policy رفتار کند.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+ACK purge هر edge تنها پس از ثبت generation یا tombstone محلی معتبر است. coverage به edgeهای متصل و policy edge جداشده تفکیک شود. در purge محتوای حساس، سقف TTL و bypass سیاست امنیتی باید مانع سرو محتوای نامجاز شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ edge پس از پردازش purge generation نباید نسخه invalidate‌ش
 | fill vs purge | fill قدیمی پس از purge ذخیره نشود. |
 | regional disconnect | edge به صورت policy stale یا bypass محدود رفتار کند. |
 | origin burst | purge محبوب باعث عبور rate budget نشود. |
+| edge بعد از قطع شبکه با fill قدیمی reconnect شود | purge generation جدید قبل از اجازه سرو cache اعمال شود؛ selector حساس از مسیر مجاز origin خوانده شود یا رد گردد. |
+| Purge پرترافیک هم‌زمان با بازخوانی origin | در ۲ میلیون GET/s و ۱۰۰۰ purge/s، p95 edge hit کمتر از ۲۵ms و p99 purge edge متصل کمتر از ۱۰s باشد. hit ratio و origin budget ثبت شوند. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ edge پس از پردازش purge generation نباید نسخه invalidate‌ش
 **Rollout**
 
 canary zone و edge، سنجش coverage و origin load، سپس rollout regional. purge اشتباه با fetch تازه و policy نسخه جدید اصلاح شود.
+
+**معیار عبور rollout**
+
+پیش از rollout region بعدی، coverage purge و سقف فشار origin در آزمون hot-key و edge disconnected رعایت شود.
 
 **Rollback / Recovery**
 

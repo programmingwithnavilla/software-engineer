@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Developer Experience و Service Owners
 - **Scope** — Descriptor Worker / Ownership Resolver
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ Deployment و provisioning واقعی منابع داخل catalog انجام ن�
 - ingestion identity و revision را validate کند و graph اتمیک ذخیره شود.
 - search index از DB بازسازی‌پذیر باشد. تغییر مالکیت workflow مستقل approval داشته باشد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+مالکیت descriptor از revision فعال و approval جدید محاسبه شود. فراداده webhook ممکن است out-of-order باشد، بنابراین حذف سرویس نیز revision/tombstone دارد. جست‌وجو باید مالک و visibility را مطابق دسترسی نهایی کنترل کند.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ Deployment و provisioning واقعی منابع داخل catalog انجام ن�
 | out-of-order merge | revision قدیمی مالک جدید را overwrite نکند. |
 | owner inactive | descriptor با وضعیت review ثبت شود. |
 | load | 3k search/s با p95 ≤300ms. |
+| سرویس حذف شود و webhook قدیمی merge دوباره برسد | tombstone حذف باقی بماند و descriptor فقط از revision تازه مجاز فعال شود. |
+| Freshness descriptor هنگام ingest و query | در ۳ هزار search/s و ۲۰۰ ingestion/s، p95 search کمتر از ۳۰۰ms و p99 تازگی پس از merge کمتر از ۲ دقیقه باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ Deployment و provisioning واقعی منابع داخل catalog انجام ن�
 **Rollout**
 
 ابتدا inventory read-only و گزارش metadata ناقص، سپس descriptor policy برای سرویس جدید و migration سرویس قدیمی.
+
+**معیار عبور rollout**
+
+پیش از enforce descriptor policy، completeness، owner inactive و freshness ایندکس برای سرویس‌های pilot با inventory مرجع تطبیق داده شوند.
 
 **Rollback / Recovery**
 

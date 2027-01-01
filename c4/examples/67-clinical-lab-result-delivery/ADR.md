@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Lab Integration و Clinical Data Owners
 - **Scope** — Result Release API / Release Eligibility Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - reviewer مجاز نسخه مشخص را release و outbox را commit کند.
 - اصلاحیه revision تازه با linkage و delivery event جدید منتشر شود. portal version guard داشته باشد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+مشاهده نتیجه باید revision منتشرشده و status correction را نشان دهد. گیرنده و reviewer بر اساس policy جاری مجوز دارند. تحویل قدیمی پس از اصلاحیه نباید نسخه نمایش را برگرداند، ولی شواهد رسید قبلی حفظ می‌شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | duplicate source observation | رکورد تکراری ایجاد نشود. |
 | release vs correction | هر release به نسخه مورد تأیید اشاره کند. |
 | late delivery | نسخه قدیمی روی نسخه جدید overwrite نشود. |
+| نسخه ۲ منتشر شود و delivery receipt نسخه ۱ بعداً برسد | portal نسخه ۲ را حفظ کند؛ receipt به نسخه ۱ نسبت داده شود و correction جدید یا اعلان تکراری ایجاد نشود. |
+| Ingest و تحویل نتیجه منتشرشده | در پیک ۳ هزار ingest/s و ۸ هزار view/s، p95 ثبت پایدار کمتر از ۲۵۰ms و p99 انتشار revision منتشرشده کمتر از ۳۰s باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا integration test با داده مصنوعی، review shadow و rollout برای یک واحد آزمایشگاه با audit.
+
+**معیار عبور rollout**
+
+از نتایج آزمایشی با correction و گیرنده نامعتبر استفاده کنید. rollout تنها پس از برابری revision منتشرشده و تاریخچه تحویل برای همه نمونه‌ها.
 
 **Rollback / Recovery**
 

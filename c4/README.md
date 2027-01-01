@@ -4,7 +4,7 @@
 
 این مجموعه شامل ۸۰ تمرین پیشرفتهٔ Senior و Technical Team Lead، ۱۰ تمرین پایه تا پیشرفته و ۲ نمونهٔ تکمیلی است. هر سناریو در پوشهٔ مستقل خود دارای پاسخ معماری، نمودارهای C1 تا C4 و ERD و سند تصمیم معماری (ADR) است. فایل‌های PNG و منابع DOT موجود در کنار همان سناریو قرار دارند.
 
-[تمرین‌های پیشرفته (۰۱–۸۰)](#advanced-examples) · [تمرین‌های پایه تا پیشرفته (۸۱–۹۰)](#foundational-examples) · [نمونه‌های تکمیلی (۹۱–۹۲)](#additional-examples) · [روش مطالعه و نمره‌بندی](#study-guide) · [فهرست System Design (۵۰ تمرین)](../system-design/README.md)
+[تمرین‌های پیشرفته (۰۱–۸۰)](#advanced-examples) · [تمرین‌های پایه تا پیشرفته (۸۱–۹۰)](#foundational-examples) · [نمونه‌های تکمیلی (۹۱–۹۲)](#additional-examples) · [روش مطالعه و نمره‌بندی](#study-guide) · [فهرست System Design (۵۰ تمرین)](../system-design/README.md) · [بانک ۱۰۰ تصمیم معماری](../adr/README.md)
 
 ## Advanced Examples
 

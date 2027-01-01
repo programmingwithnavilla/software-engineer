@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Observability و مالک SDK
 - **Scope** — Tail Sampling Worker / Tail Sampling Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - Worker window و state محدود tenant نگه دارد و decision در policy version ثبت کند.
 - مقدار عادی با stable hash انتخاب و trace خطا براساس rule نگهداری شود. late span semantics مشخص باشد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+برای traceهای عبوری از reassignment، تصمیم sampling و dedup باید از identity پایدار trace/span و policy version پیروی کند. late span بعد از بسته‌شدن پنجره طبق قرارداد ثبت یا حذف شود و تصمیم sampling قبلی بدون revision تغییر نکند.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | late root span | trace بر اساس پنجره تعریف‌شده و policy version تصمیم بگیرد. |
 | duplicate span | span تکراری cardinality و duration را تغییر ندهد. |
 | load | 200k span/s با state budget و p95 ack ≤100ms. |
+| تغییر policy در پنجره باز و جابه‌جایی partition trace | trace تا بسته‌شدن از policy pin شده استفاده کند، span تکراری اثر جدید ندهد و تصمیم واحد ثبت شود. |
+| تازگی trace انتخاب‌شده در بار ingest | در ۲۰۰ هزار span/s، p95 ack کمتر از ۱۰۰ms و p99 فاصله بسته‌شدن پنجره تا queryable شدن trace انتخابی حداکثر ۳۰s باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا head و tail هم‌زمان برای نمونه tenant، مقایسه پوشش خطا و هزینه، سپس انتقال با سقف state.
+
+**معیار عبور rollout**
+
+نگه‌داشت خطا، نرخ drop و حافظه tenant با نمونه shadow مقایسه و سقف state در بار هدف رعایت شود.
 
 **Rollback / Recovery**
 

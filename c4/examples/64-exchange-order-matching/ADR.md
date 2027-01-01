@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Matching Core و Market Risk
 - **Scope** — Instrument Matching Engine / Price Time Matcher
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ sequence هر instrument یکتا، volume معامله از remaining order ت�
 - matcher deterministic بر price/time و quantity عمل کند. اثر trade با ID پایدار در journal commit شود. state و feed تنها تا committed watermark قابل مشاهده باشند.
 - ack پس از durability. snapshot فقط از committed watermark. recovery replay از snapshot و log.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+ACK باید پس از commit پایدار command و اثرهای deterministic آن طبق failure model داده شود. market data publisher فقط watermark committed را منتشر کند و مصرف‌کننده feed gap را از sequence بازیابی کند. snapshot فرمت نسخه‌دار دارد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ sequence هر instrument یکتا، volume معامله از remaining order ت�
 | same price orders | sequence کوچک‌تر اول match شود. |
 | crash after commit | replay trade ID و remaining یکسان بسازد. |
 | load | 20k command/s hot shard با p99 match≤2ms. |
+| قطع leader پس از commit trade و پیش از انتشار feed همراه retry cancel | replay همان trade ID و sequence را تولید کند و cancel تکراری حجم معامله تازه ایجاد نکند. |
+| ACK پایدار و matching shard داغ | در پیک بازار ۱۰۰ هزار command/s و instrument داغ ۲۰ هزار/s، p99 matching کمتر از ۲ms و p99 ack پایدار کمتر از ۱۵ms باشد؛ feed و API جدا سنجیده شوند. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ sequence هر instrument یکتا، volume معامله از remaining order ت�
 **Rollout**
 
 replay تاریخی و compare book، shadow engine، cutover instrument با sequence barrier و مراقبت از duplicate feed.
+
+**معیار عبور rollout**
+
+قبل از انتقال instrument بعد، shadow book و trade digest در مرز sequence با baseline برابر و p99 در hot shard برقرار باشد.
 
 **Rollback / Recovery**
 

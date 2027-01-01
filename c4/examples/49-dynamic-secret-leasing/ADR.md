@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Security Platform و مالک target
 - **Scope** — Credential Issuer / Lease Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ credential فقط برای tenant/role و TTL مصوب صادر شود. lease re
 - adapter credential unique id ایجاد کند. timeout ابتدا استعلام و recovery با همان ID.
 - expiry و revoke وضعیت مستقل با retry و alert داشته باشند. plaintext کوتاه‌عمر و رمزنگاری‌شده تحویل شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+تحویل credential به workload پس از صدور باید در کانال و مدت محدود انجام شود. اگر مقدار حساس یک‌بارخوان است و پاسخ گم می‌شود، بازیابی باید با نسخه معتبر و سیاست reissue/revoke انجام شود. lease تازه بدون تعیین تکلیف credential قبلی ایجاد نشود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -74,9 +77,11 @@ credential فقط برای tenant/role و TTL مصوب صادر شود. lease re
 
 | آزمون | معیار پذیرش |
 | --- | --- |
-| issue retry | همان lease و target credential بازیابی شود. |
+| issue retry | همان lease و مرجع credential بازیابی شود. اگر plaintext یک‌بارمصرف قابل بازیابی نباشد، جایگزینی پس از تعیین تکلیف credential قبلی طبق سیاست انجام شود. |
 | renew vs revoke | renew بعد از revoke مجاز نباشد. |
 | expiry storm | backlog revoke در fault متناسب با threshold گزارش شود. |
+| صدور credential در target موفق شود اما worker پیش از ثبت نتیجه بمیرد | همان reference استعلام و یا credential قبلی طبق سیاست revoke شود. دو credential خارج از سقف مجاز برای یک lease باقی نمانند. |
+| صدور و revoke در بار Lease | در ۳۰ هزار read/status/s و ۳ هزار issue/renew/s با target سالم، p95 issue کمتر از ۳۵۰ms و p99 شروع revoke کمتر از ۱۰s باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ credential فقط برای tenant/role و TTL مصوب صادر شود. lease re
 **Rollout**
 
 ابتدا role read-only برای workload محدود، سپس rotation و revoke drill و انتقال تدریجی credentialهای ثابت.
+
+**معیار عبور rollout**
+
+صدور read-only و drill revoke با target واقعی آزمایشی، سن credential نامعلوم و مهلت revoke را قبل از انتقال role بعدی بسنجید.
 
 **Rollback / Recovery**
 

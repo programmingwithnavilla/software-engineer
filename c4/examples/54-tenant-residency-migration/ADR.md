@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Data Platform، Infra و مالک tenant
 - **Scope** — Migration Orchestrator / Cutover Gate
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - CDC تا نزدیک current اجرا، سپس source fence و آخرین watermark reconcile شود.
 - بعد از proof و target ready، route epoch تحت CAS تغییر کند. source تا grace فقط در scope مجاز نگه‌داری شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+route epoch باید در مقصد write نیز کنترل شود و source تا اثبات رسیدن CDC به watermark نهایی fenced بماند. پس از اولین write مقصد، بازگشت فقط با reverse CDC و barrier تازه مجاز است. کپی و snapshotها در scope مجاز residency باقی بمانند.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | write during copy | تغییر source در target پس از replay موجود باشد. |
 | crash at cutover | دو region هم‌زمان write نپذیرند. |
 | cutover budget | downtime <60s و RPO صفر برای نمونه موفق. |
+| Crash بعد از تغییر route و اولین write مقصد ولی قبل از receipt cutover | پس از بازیابی route authoritative تعیین شود. source بدون reverse reconcile اجازه نوشتن نگیرد و write مقصد گم نشود. |
+| Migration tenant بزرگ و وضعیت کنترل | در backfill نمونه ۸TB و ۲ هزار write/s، p95 وضعیت کمتر از ۳۰۰ms، downtime موفق کمتر از ۶۰s و RPO write پذیرفته‌شده صفر باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 dry-run با tenant آزمایشی، pilot 1%، rate-limit copy و gate health. قبل از switch abort امن. بعد از switch reverse plan.
+
+**معیار عبور rollout**
+
+در pilot، checksum rangeها، watermark نهایی، fence هر دو region و بودجه downtime قبل از cutover تأیید شود.
 
 **Rollback / Recovery**
 

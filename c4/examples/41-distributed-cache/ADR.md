@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Platform Cache و مالک داده هر سرویس
 - **Scope** — Cache Router / Version Guard
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - در migration epoch جدید تنها پس از آماده‌بودن destination فعال شود. write با epoch نامعتبر retry شود.
 - hot-key با request coalescing و budget tenant مدیریت شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Tombstone باید دست‌کم تا پایان بازه رویدادهای احتمالی دیررس و fillهای در حال اجرا باقی بماند. اگر version guard حذف شده باشد، fill باید نسخه معتبر source را مجدداً اثبات کند. Cache miss ناشی از migration مجوز bypass سهمیه tenant نیست.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | race fill/invalidate | نسخه 12 پس از tombstone 13 رد شود. |
 | shard migration | قطع owner قدیمی باعث پذیرش write با epoch قدیمی نشود. |
 | peak load | 250k hit/s با p99 ≤ 4ms و بدون عبور budget tenant. |
+| GC tombstone در زمان replay قدیمی | نسخه قدیمی پس از GC نیز فعال نشود؛ fill بدون اثبات نسخه معتبر متوقف یا دوباره خوانده شود. |
+| بار ترکیبی hit و invalidation | در ۲۵۰ هزار GET و ۳۵ هزار SET/Invalidate در ثانیه، p99 نشر invalidation در منطقه کمتر از ۲s و p99 hit کمتر از ۴ms باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا namespace غیرحساس، shadow invalidation و مقایسه version. migration با canary shard و بازگشت epoch از طریق نسخه جدید.
+
+**معیار عبور rollout**
+
+قبل از انتقال shard بعد، stale fill و stale epoch در shadow صفر و p99 hit در بار هدف بخش ۲ برقرار باشد.
 
 **Rollback / Recovery**
 

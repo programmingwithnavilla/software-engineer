@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Ads Platform و Finance Attribution
 - **Scope** — Auction API / Winner Selector
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ bid خارج deadline یا خارج policy وارد winner نشود. مصرف ب
 - رتبه‌بندی قواعد floor و tie-break را deterministic اعمال کند. candidate بعدی فقط در بودجه زمانی در دسترس.
 - رزرو atomic budget قبل از پاسخ winner. impression یک بار commit و hold منقضی آزاد شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Hold بودجه به campaign، currency، auction_id و مبلغ حداکثر تعهد وابسته است. impression بعد از expiry نمی‌تواند hold تازه بدون سیاست مالی ایجاد کند. deadline شامل latency reserve است؛ برنده زمانی معتبر است که reserve قطعی قبل از پاسخ ثبت شود. در صورت پایان deadline بدون اعلام winner، hold باید با شناسه ثابت release یا تا expiry تعیین تکلیف شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ bid خارج deadline یا خارج policy وارد winner نشود. مصرف ب
 | late bid | بعد از deadline برنده نشود. |
 | last budget | دو auction هم‌زمان از سقف عبور نکنند. |
 | load | 100k auction/s با p95 ≤80ms و no runaway fanout. |
+| Reserve موفق شود ولی auction response گم شود و impression duplicate/late برسد | اثر مالی فقط با operation همان hold و طبق قرارداد زمان impression ثبت شود. hold رهاشده به مبلغ جدید خودکار تبدیل نشود. |
+| Hard deadline در fan-out و reserve رقابتی | در ۱۰۰ هزار auction/s و میانگین ۵ bidder، p95 کمتر از ۸۰ms باشد و تصمیم نهایی حداکثر تا deadline تعریف‌شده ۱۲۰ms گرفته شود و bid دیررس برنده نشود. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ bid خارج deadline یا خارج policy وارد winner نشود. مصرف ب
 **Rollout**
 
 ابتدا bidder محدود و shadow ranking، بودجه کم آزمایشی، سپس افزایش traffic و fan-out تحت guardrail.
+
+**معیار عبور rollout**
+
+pilot با بودجه سقف‌دار مصنوعی، reserve رقابتی و impression دیررس؛ صفر budget violation و latency هدف شرط افزایش bidder.
 
 **Rollback / Recovery**
 

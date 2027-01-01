@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Lakehouse Platform
 - **Scope** — Catalog API / Snapshot Commit Service
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - catalog manifest و write-set را بررسی و pointer را با CAS در یک تراکنش commit می‌کند.
 - در conflict فقط commit compatible rebase شود. عملیات تکراری همان snapshot را برگرداند.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+CAS pointer به‌تنهایی جایگزین بررسی تداخل دامنه write نیست. برای overwrite یا rewrite، manifest read/write set و پایه snapshot باید بررسی شوند. GC آبجکت staging نیز به pin فعال، مهلت خواندن و وضعیت commit وابسته است.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | parallel append | دو append سازگار بعد از rebase هر دو دیده شوند. |
 | conflicting overwrite | lost update رخ ندهد. |
 | GC race | snapshot pinned در زمان compaction قابل خواندن بماند. |
+| Commit manifest انجام شود ولی writer پاسخ دریافت نکند و همان commit را تکرار کند | همان snapshot ID بازگردد، pointer به snapshot اضافی نپرد و فایل‌های خواننده pinned حذف نشوند. |
+| Lookup و commit metadata مستقل از انتقال فایل | در ۲۰ هزار lookup/s و ۵۰۰ commit/s، p99 lookup کمتر از ۵۰ms و p95 commit بدون conflict کمتر از ۲۵۰ms باشد؛ conflict rate جدا ثبت شود. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا read-only catalog و writer آزمایشی، سپس commit policy برای جدول کم‌حجم. امکان pin نسخه قبلی برای خواننده حفظ شود.
+
+**معیار عبور rollout**
+
+خواندن snapshot قدیمی، replay append هم‌زمان و overwrite conflict قبل از فعال‌سازی writer جدید در جدول pilot آزموده شوند.
 
 **Rollback / Recovery**
 

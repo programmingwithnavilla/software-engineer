@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Messaging Platform و SRE
 - **Scope** — Partition Broker / Commit Watermark
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - ack پس از commit مطابق quorum و failure domain باشد. fetch فقط تا committed watermark انجام شود.
 - retention طبق سیاست topic و ظرفیت disk. offset گروه مستقل از حذف log کنترل گردد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+ACK producer باید به replication commit وابسته باشد. پس از تغییر leader، producer epoch و sequence ثبت‌شده را بازیابی کنید. duplicate sequence با payload متفاوت نشانه conflict است و offset قبلی نباید به درخواست متعارض نسبت داده شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | leader crash | پس از ack و از دست دادن یک replica، پیام از quorum بازیابی شود. |
 | minority partition | leader stale ack جدید ندهد. |
 | throughput | 300k/s بدون رشد نامحدود lag و p99 ≤30ms. |
+| ACK گم‌شده پس از commit و retry همان sequence روی leader تازه | همان offset بازگردد؛ پیام committed دوباره append نشود و leader قدیمی اجازه ACK تازه نداشته باشد. |
+| دوام و بار produce در quorum سالم | در پیک ۳۰۰ هزار رکورد/s، p99 ack کمتر از ۳۰ms و صفر فقدان پیام تأییدشده در خرابی تک replica؛ availability طبق پنجره و مدل خرابی مصوب سنجیده شود. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا سه replica برای topic آزمایشی، تست failover و repair، سپس migration producer/consumer با shadow compare offsets.
+
+**معیار عبور rollout**
+
+در topic آزمایشی failover leader، repair و lag مصرف‌کننده را تحت بار بخش ۲ ثبت و فقط پس از بازیابی تمام ACKهای معتبر عبور کنید.
 
 **Rollback / Recovery**
 

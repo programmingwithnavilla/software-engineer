@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Networking Platform و Security
 - **Scope** — Policy Compiler / Policy Validator
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ proxy فقط snapshot کامل و سازگار را atomically activate کند. 
 - snapshot تنها پس از validation reference و authorization فعال شود.
 - proxy ACK/NACK داشته باشد و آخرین snapshot مجاز را نگه دارد. rollback generation جدید منتشر کند.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+ACK باید به proxy identity، generation و digest snapshot وابسته باشد. snapshot ناقص یا NACK به اجرای نسخه قبلی منجر شود و rollout برای cohortهای فاقد ACK معتبر متوقف بماند. سیاست revoked را نباید به صرف rollback محتوایی دوباره فعال کرد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ proxy فقط snapshot کامل و سازگار را atomically activate کند. 
 | invalid cluster | proxy NACK بدهد و snapshot جاری باقی بماند. |
 | control outage | request path سالم با snapshot معتبر ادامه یابد. |
 | fan-out | 150k watch با p99 update ≤5s. |
+| ACK دیرهنگام نسل ۱۰ بعد از NACK نسل ۱۱ | کنترل‌پلین وضعیت proxy را به‌اشتباه روی ۱۱ موفق نبیند و rollback snapshot معتبر با generation تازه انجام شود. |
+| Fan-out هنگام نوسان endpoint | ۱۵۰ هزار اتصال watch و ۲ هزار تغییر endpoint/s با p99 انتشار سالم کمتر از ۵s؛ قطع control plane نباید درخواست proxy دارای snapshot معتبر را متوقف کند. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ proxy فقط snapshot کامل و سازگار را atomically activate کند. 
 **Rollout**
 
 تست shadow compile، canary روی namespace کوچک، بررسی error و latency و افزایش cohort.
+
+**معیار عبور rollout**
+
+پیش از گسترش namespace، درصد ACK معتبر، NACKهای علت‌دار و نرخ خطای data plane در cohort canary با baseline مقایسه شود.
 
 **Rollback / Recovery**
 

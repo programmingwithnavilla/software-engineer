@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Card Core و Ledger
 - **Scope** — Authorization API / Hold Transition Guard
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ hold amount = remaining + captured + released طبق وضعیت. مجموع مص
 - ledger رزرو و available را اتمیک کنترل کند. capture/reverse به همان hold و remaining معتبر وابسته باشد.
 - timeout unknown با query همان effect حل شود. expiry در ledger تحت انتقال معتبر release گردد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+available balance بر اساس ledger authoritative و همه Holdها محاسبه شود. شناسه auth/capture در دامنه شبکه و حساب با مبلغ و currency ثابت bind شود. capture دیررس بعد از expiry تنها از مسیر قرارداد شبکه و کنترل موجودی تازه ممکن است.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ hold amount = remaining + captured + released طبق وضعیت. مجموع مص
 | concurrent auth | available کمتر از صفر نشود. |
 | partial capture duplicate | اثر مالی دوباره ایجاد نشود. |
 | expiry vs capture | state one-winner و reconcile deterministic باشد. |
+| captured amount جزئی و duplicate reversal هم‌زمان | فقط remaining مجاز آزاد شود، جمع capture از authorization تجاوز نکند و capture قطعی معکوس خودکار نشود. |
+| بار authorization و capture رقابتی | در ۴۰ هزار authorization/s و ۱۰ هزار capture/reversal/s، p99 authorization داخلی کمتر از ۱۰۰ms و صفر reserve مازاد available باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ hold amount = remaining + captured + released طبق وضعیت. مجموع مص
 **Rollout**
 
 shadow authorization با حساب آزمایشی، golden ledger cases و failover drill، سپس درصد کم شبکه.
+
+**معیار عبور rollout**
+
+تست golden ledger شامل partial capture، expire و duplicate network message قبل از cohort واقعی با صفر مغایرت ledger انجام شود.
 
 **Rollback / Recovery**
 

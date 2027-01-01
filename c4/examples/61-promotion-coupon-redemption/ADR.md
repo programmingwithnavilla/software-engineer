@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Commerce Pricing و Marketing
 - **Scope** — Pricing API / Discount Composition Engine
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - Quote امضاشده روی basket hash، rule version و expiry صادر و هنگام reserve پذیرفته‌شده ذخیره شود.
 - Redemption reserve شرط cap و idempotency را اتمیک بررسی کند. commit قطعی یا release انجام شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Quote باید basket hash، ارزیابی currency و rule version داشته باشد. reserve و commit به quote پذیرفته‌شده و کلید operation bind شود. cancel/expiry فقط reservation فعال همان generation را آزاد کند.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | concurrent last coupon | حداکثر یک reserve موفق. |
 | rule change | quote پذیرفته قبل از expiry طبق policy نسخه قبلی محاسبه شود. |
 | peak | 50k quotes/s p95≤50ms. |
+| رقابت commit کوپن و release منقضی و Retry checkout قدیمی | فقط یک transition نهایی معتبر ثبت شود. ظرفیت کمپین از دست نرود و redemption جدید با replay quote مصرف نشود. |
+| Reserve کمپین داغ در کنار pricing | در ۵۰ هزار pricing/s برای سبد تا ۱۰۰ قلم و ۸ هزار reserve/s، p95 قیمت کمتر از ۵۰ms و p95 رزرو کمتر از ۱۲۰ms بدون نقض cap باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 shadow quote مقایسه با checkout قدیمی، rollout کمپین محدود و سپس cap enforcement.
+
+**معیار عبور rollout**
+
+قیمت‌گذاری golden basket و کمپین cap محدود را روی داده مصنوعی بررسی کنید. launch فقط پس از صفر over-redemption و برابری مبلغ quote.
 
 **Rollback / Recovery**
 

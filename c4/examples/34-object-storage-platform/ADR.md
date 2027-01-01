@@ -6,7 +6,8 @@
 
 - **Status** — Proposed، پیشنهادی برای تمرین
 - **Date** — 2027-01-01
-- **Decision owner** — تیم مالک سرویس و معمار فنی دامنه (نقش پیشنهادی)
+- **Last reviewed** — 2027-01-01
+- **Decision owner** — تیم Object Storage و Metadata (نقش پیشنهادی)
 - **Scope** — `Metadata Service` / `Durability Guard`
 - **Related design** — [صورت مسئله و پاسخ معماری](README.md)
 
@@ -49,6 +50,10 @@ Gateway مجوز را بررسی و metadata partition بر bucket/key را پی
 
 تا تحقق durability هیچ نسخه‌ای فعال نشود و retry همان نسخه را برگرداند.
 
+**قرارداد اجرایی و مرز سازگاری**
+
+Commit manifest باید وضعیت همه partها، size، checksum و placementهای لازم را در یک generation اعتبارسنجی کند. complete منطقی با همان upload_id و پارامترهای ثابت تکرارپذیر است. حذف نسخه باید pointer و lease خواننده را محترم بشمارد.
+
 ## 5. Consequences — پیامدها و کنترل ریسک
 
 - **مزیت** — دوام تعریف‌شده و نسخه قابل بازیابی.
@@ -68,7 +73,7 @@ Gateway مجوز را بررسی و metadata partition بر bucket/key را پی
 | آزمون | معیار پذیرش |
 | --- | --- |
 | قطع یک domain در مرحله complete و retry مجدد | تا تحقق durability هیچ نسخه‌ای فعال نشود و retry همان نسخه را برگرداند |
-| Recovery test | همان سناریو را با قطع فرآیند در مرز ثبت نتیجه و سپس بازیابی اجرا کنید. شرط صحت بخش ۴ باید پس از بازیابی نیز برقرار باشد. |
+| Crash بعد از commit manifest و قبل از پاسخ Complete و retry با manifest متفاوت | همان نتیجه برای ورودی برابر بازگردد و ورودی متعارض رد شود؛ object pointer فقط یک بار برای همان upload تغییر کند. |
 | بار و سطح خدمت | بار پیک و الگوی دسترسی سناریو را اعمال و latency، availability و backlog مرتبط را ثبت کنید. معیارهای اصلی — Availability GET هدف 99.99% و PUT هدف 99.95%. p95 پاسخ metadata زیر 100ms. read-after-write برای version تأییدشده. اهداف دوام بر پایه failure model و تست repair تعیین شوند. |
 | Rollback drill | برنامهٔ بازگشت بخش ۷ در محیط آزمایشی اجرا شود. داده و اثرهای پذیرفته‌شده با وضعیت مرجع تطبیق داده شوند. |
 
@@ -80,7 +85,9 @@ Gateway مجوز را بررسی و metadata partition بر bucket/key را پی
 
 ابتدا نسخه ساده با replication و chaos test. بعد از اثبات repair و benchmark، erasure coding برای داده سرد با مهاجرت مرحله‌ای.
 
-ورود ترافیک واقعی با یک گروه محدود و پس از موفقیت آزمون «قطع یک domain در مرحله complete و retry مجدد» انجام شود. معیارهای بخش ۲ در هر مرحله سنجیده شوند و در صورت نقض شرط صحت، گسترش انتشار متوقف شود.
+namespace آزمایشی را با خرابی domain، repair و verify checksum ارزیابی کنید. بعد از صفر manifest ناقص و تست restore، rollout ظرفیت ثبت نسخه انجام شود.
+
+پس از تأیید معیارهای بخش ۲ و ۶، دامنه اجرا افزایش یابد.
 
 **Rollback / Recovery**
 
@@ -88,7 +95,7 @@ complete جدید را موقتاً متوقف و خواندن نسخه موجو
 
 ## 8. Review Trigger — شرایط بازنگری
 
-کاهش replica سلامت یا افزایش backlog repair. در بازنگری، مالک تصمیم شاخص‌های بخش ۲ و نتایج جدید آزمون‌های بخش ۶ را بررسی کند.
+کاهش replica سلامت یا افزایش backlog repair. عبور از SLO مسئله یا نقض شرط صحت بخش ۴، بازبینی تصمیم را الزامی می‌کند. مالک تصمیم شواهد آزمون بخش ۶ را برای رفع علت ثبت کند.
 
 [بازگشت به صورت مسئله و پاسخ](README.md)
 

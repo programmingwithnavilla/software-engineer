@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Game Backend و Match Quality
 - **Scope** — Match Worker / Match Eligibility Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - window skill با wait تحت policy افزایش یابد. party به‌عنوان واحد candidate.
 - DB همه ticketها را در ترتیب ثابت claim کند. allocation و acceptance با attempt id و expiry کنترل شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+DB مرجع claim همه ticketها و party membership است. generation تلاش تخصیص سرور/قبول نشست باید به match و roster ثابت متصل باشد. timeout allocator قبل از تخصیص دیگر باید استعلام شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | cancel vs claim | فقط یک نتیجه transition پذیرفته شود. |
 | party atomicity | همه اعضای party در roster معتبر باقی بمانند. |
 | peak | 15k enqueue/s و wait p95 در mode پرجمعیت <30s. |
+| Allocator A موفق باشد اما پاسخ گم شود و retry B درخواست دهد | فقط همان تخصیص با attempt ID معتبر ادامه یابد یا A قطعی آزاد شود. برای یک roster دو session confirmed ایجاد نشود. |
+| Enqueue/cancel با proposal فعال | در ۱۵ هزار enqueue/cancel/s و ۳ هزار proposal/s، p95 enqueue کمتر از ۱۰۰ms و p95 انتظار mode پرجمعیت کمتر از ۳۰s همراه قید کیفیت باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 shadow proposal روی queue محدود، مقایسه کیفیت و wait، سپس enable بر modeهای آزمایشی.
+
+**معیار عبور rollout**
+
+shadow proposal و تخصیص آزمایشی با party و cancel race، کیفیت skill و wait را قبل از انتقال mode بعدی بسنجید.
 
 **Rollback / Recovery**
 

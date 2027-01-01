@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Developer Productivity و Security
 - **Scope** — Build Worker / Output Verifier
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ cache hit فقط برای input/toolchain digest و policy سازگار معتب
 - Worker نتیجه را به CAS می‌فرستد و lease epoch را هنگام commit کنترل می‌کند.
 - نتیجه non-cacheable و کار حاوی secret با scope جدا اجرا می‌شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+کلید action باید محیط مؤثر، پلتفرم، toolchain و digest ورودی‌ها را پوشش دهد. digest نتیجه پیش از cache publish با CAS verify شود. artifact حاوی secret یا tenant محدود باید از shared cache scope جدا بماند.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ cache hit فقط برای input/toolchain digest و policy سازگار معتب
 | digest change | تغییر compiler یا input باعث miss شود. |
 | stale worker | نتیجه attempt پس از واگذاری lease cache نشود. |
 | load | 600 action/s در workload تعریف‌شده بدون queue runaway. |
+| دو worker یک action را با خروجی digest متفاوت گزارش کنند | نتیجه خارج از policy deterministic یا attempt معتبر وارد shared cache نشود. اختلاف با شواهد هر attempt قابل بررسی باشد. |
+| پیک lookup و اجرای action با slot کافی | در ۱۰ هزار lookup/s و ۶۰۰ action/s، p95 lookup کمتر از ۸۰ms و p95 شروع در صف کم‌بار کمتر از ۵s باشد. اشباع slot و queue lag جدا ثبت شوند. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ cache hit فقط برای input/toolchain digest و policy سازگار معتب
 **Rollout**
 
 ابتدا buildهای deterministic با cache read-only، مقایسه خروجی محلی و remote، سپس publish cache و افزایش slot.
+
+**معیار عبور rollout**
+
+پیش از write cache، digest خروجی buildهای نمونه با runner مبنا برابر و sandbox isolation تأیید شود.
 
 **Rollback / Recovery**
 

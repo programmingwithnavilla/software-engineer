@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Claims Domain و Finance Payments
 - **Scope** — Adjudication Worker / Coverage Decision Engine
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - نتیجه deny/approve/review با دلیل و evidence digest ذخیره شود. موارد نامطمئن به کارشناس برود.
 - payout فقط از تصمیم معتبر با operation ID صادر و نتیجه نامعلوم استعلام شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+approval به evidence revision و coverage snapshot متصل بماند. اگر مدرک تازه قبل از payout تأیید قبلی را بی‌اعتبار کند، اثر جدید فقط با approval نسخه تازه ثبت شود. پرداخت صادرشده با revision جدید خودکار تکرار نمی‌شود.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | policy historical | claim با تاریخ قبل از تغییر rate به نسخه درست متصل شود. |
 | double approve | payout duplicate ایجاد نشود. |
 | provider timeout | state unknown بدون اعلام کاذب موفقیت باقی بماند. |
+| مدرک تازه در فاصله approval تا dispatch payout وارد شود | اگر طبق policy تأیید قبلی منقضی شد، payout جدید آغاز نشود و پرونده به review برگردد. اثر ارسال‌شده UNKNOWN جدا تطبیق یابد. |
+| پذیرش claim و شروع ارزیابی | در پیک ۱۵۰۰ update/s و ۴۰۰۰ status query/s، p95 پذیرش claim کمتر از ۳۵۰ms و شروع بررسی خودکار کمتر از ۳۰s باشد؛ زمان review انسانی جدا. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 ابتدا shadow تصمیم در کنار فرآیند انسانی، validation با نمونه پرونده، سپس automated low-complexity cohort.
+
+**معیار عبور rollout**
+
+قواعد coverage و approval را با داده مصنوعی، مدارک ناقص و تغییر مبلغ مقایسه کنید. گسترش خودکار تنها با تأیید کنترل payout.
 
 **Rollback / Recovery**
 

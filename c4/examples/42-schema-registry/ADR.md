@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Data Platform و مالک قرارداد دامنه
 - **Scope** — Registry API / Compatibility Engine
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ Serialization کتابخانه هر زبان و اصلاح schemaهای breaking
 - ثبت version با lock subject و بررسی mode و history کامل در یک مرز سازگاری انجام شود.
 - SDK schema ID ثابت را cache کند. نبود ID معتبر خطای decode است و به DLQ قابل پیگیری برود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+شناسه schema و محتوای canonical آن باید در scope منطقی Registry یکتا و تغییرناپذیر باشند. compatibility mode نسخه‌دار است و ثبت schema باید با policy revision همان subject commit شود. حذف subject نباید resolve تاریخچه را از بین ببرد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ Serialization کتابخانه هر زبان و اصلاح schemaهای breaking
 | historical replay | رویداد نسخه 1 با ID ثابت پس از نسخه 12 decode شود. |
 | concurrent register | دو تغییر ناسازگار تحت یک policy هم‌زمان پذیرفته نشوند. |
 | load | 80k resolve/s و p99 ≤15ms با cache گرم. |
+| تغییر compatibility mode هم‌زمان با register | register تنها با revision معتبر جاری commit شود یا conflict بگیرد. ID صادرشده قدیمی قابل decode باقی بماند. |
+| بار resolve و ثبت schema هم‌زمان | ۸۰ هزار resolve/s و ۴۰ register/s با cache گرم، p99 resolve کمتر از ۱۵ms و p95 validation برای schema تا ۱۰۰ KB کمتر از ۵۰۰ms باشد؛ hit rate IDهای تکراری ثبت شود. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ Serialization کتابخانه هر زبان و اصلاح schemaهای breaking
 **Rollout**
 
 فعال‌سازی ابتدا در CI به صورت report-only، سپس enforce روی subjectهای جدید و انتقال تدریجی قدیمی.
+
+**معیار عبور rollout**
+
+فعال‌سازی enforce برای subject بعدی منوط به موفقیت historical replay و صفر ثبت ناسازگار در نمونه‌های مرجع باشد.
 
 **Rollback / Recovery**
 

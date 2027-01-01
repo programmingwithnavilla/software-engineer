@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Supply Chain Security و Release Engineering
 - **Scope** — Assessment Worker / Admission Policy Engine
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ decision فقط برای digest، policy version و evidence hash همان artif
 - decision immutable بر digest و evidence ذخیره شود.
 - Admission API freshness و policy active را authoritative بررسی کند و decision نامعتبر را pending/reject سازد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+assessment باید digest artifact، نسخه policy، هویت signer و snapshot شواهد امنیتی را bind کند. از tag mutable برای admission استفاده نشود. stale risk feed تنها با waiver مصوب، محدود و قابل بررسی قابل پذیرش است.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ decision فقط برای digest، policy version و evidence hash همان artif
 | artifact mismatch | evidence digest دیگر رد شود. |
 | policy change | decision قدیمی برای policy تازه استفاده نشود. |
 | peak | 5k check/s p95 ≤100ms با cache معتبر. |
+| tag بعد از ساخت attestation به digest دیگری اشاره کند | admission برای digest جدید assessment معتبر مستقل بخواهد و از نتیجه قبلی استفاده نکند. |
+| موج تغییر vulnerability feed | در پیک ۵ هزار admission check/s، p95 check با cache گرم کمتر از ۱۰۰ms و p99 assessment برای SBOM تا ۱۰ هزار dependency کمتر از ۲ دقیقه باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ decision فقط برای digest، policy version و evidence hash همان artif
 **Rollout**
 
 ابتدا گزارش shadow کنار deploy، review false denial، سپس enforce روی namespace کم‌ریسک و افزایش policy coverage.
+
+**معیار عبور rollout**
+
+نتایج shadow بر digestهای سالم/ناسازگار و signer نامعتبر با تیم امنیت تطبیق و موارد false denial علت‌دار پیش از enforcement بررسی شوند.
 
 **Rollback / Recovery**
 

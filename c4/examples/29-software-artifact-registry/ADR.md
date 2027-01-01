@@ -6,7 +6,8 @@
 
 - **Status** — Proposed، پیشنهادی برای تمرین
 - **Date** — 2027-01-01
-- **Decision owner** — تیم مالک سرویس و معمار فنی دامنه (نقش پیشنهادی)
+- **Last reviewed** — 2027-01-01
+- **Decision owner** — تیم Artifact Registry و Storage (نقش پیشنهادی)
 - **Scope** — `Registry API` / `Reference Guard`
 - **Related design** — [صورت مسئله و پاسخ معماری](README.md)
 
@@ -49,6 +50,10 @@ manifest فقط به blob READY اشاره می‌کند. tag با CAS و digest
 
 manifest dangling ایجاد نشود و pull digest را تأیید کند.
 
+**قرارداد اجرایی و مرز سازگاری**
+
+بررسی reference قبل از delete فیزیکی باید در metadata با علامت DELETING و جلوگیری از ثبت ارجاع تازه هماهنگ شود. pinهای pull باید تا پایان مهلت دسترسی معتبر بمانند و blob پس از tombstone GC دوباره publish شود.
+
 ## 5. Consequences — پیامدها و کنترل ریسک
 
 - **مزیت** — dedup و pull قابل بازرسی.
@@ -68,7 +73,7 @@ manifest dangling ایجاد نشود و pull digest را تأیید کند.
 | آزمون | معیار پذیرش |
 | --- | --- |
 | رقابت ثبت manifest با GC روی blob مشترک | manifest dangling ایجاد نشود و pull digest را تأیید کند |
-| Recovery test | همان سناریو را با قطع فرآیند در مرز ثبت نتیجه و سپس بازیابی اجرا کنید. شرط صحت بخش ۴ باید پس از بازیابی نیز برقرار باشد. |
+| Crash پس از علامت DELETING و قبل از حذف فیزیکی هم‌زمان با publish manifest | ثبت manifest جدید به blob در حال حذف رد یا پس از بازیابی و verify دوباره مجاز شود. هیچ ارجاع dangling ثبت نشود. |
 | بار و سطح خدمت | بار پیک و الگوی دسترسی سناریو را اعمال و latency، availability و backlog مرتبط را ثبت کنید. معیارهای اصلی — Availability pull metadata هدف 99.99%. p95 زیر 150ms. Availability شروع push 99.9%. throughput انتقال blob جداگانه پایش شود. |
 | Rollback drill | برنامهٔ بازگشت بخش ۷ در محیط آزمایشی اجرا شود. داده و اثرهای پذیرفته‌شده با وضعیت مرجع تطبیق داده شوند. |
 
@@ -80,7 +85,9 @@ manifest dangling ایجاد نشود و pull digest را تأیید کند.
 
 قرارداد artifact با CI و تیم امنیت را تعریف کنید. ابتدا registry با read-through cache، سپس GC در حالت dry-run و بعد حذف کنترل‌شده.
 
-ورود ترافیک واقعی با یک گروه محدود و پس از موفقیت آزمون «رقابت ثبت manifest با GC روی blob مشترک» انجام شود. معیارهای بخش ۲ در هر مرحله سنجیده شوند و در صورت نقض شرط صحت، گسترش انتشار متوقف شود.
+ابتدا GC را report-only اجرا و فهرست حذف کاندید را با manifest/tag/pin تطبیق دهید. حذف فیزیکی را پس از grace و تست race روی namespace آزمایشی فعال کنید.
+
+پس از تأیید معیارهای بخش ۲ و ۶، دامنه اجرا افزایش یابد.
 
 **Rollback / Recovery**
 
@@ -88,7 +95,7 @@ GC را متوقف، خواندن manifestهای معتبر را ادامه و �
 
 ## 8. Review Trigger — شرایط بازنگری
 
-تعداد orphanها و زمان GC نسبت به budget ذخیره. در بازنگری، مالک تصمیم شاخص‌های بخش ۲ و نتایج جدید آزمون‌های بخش ۶ را بررسی کند.
+تعداد orphanها و زمان GC نسبت به budget ذخیره. عبور از SLO مسئله یا نقض شرط صحت بخش ۴، بازبینی تصمیم را الزامی می‌کند. مالک تصمیم شواهد آزمون بخش ۶ را برای رفع علت ثبت کند.
 
 [بازگشت به صورت مسئله و پاسخ](README.md)
 

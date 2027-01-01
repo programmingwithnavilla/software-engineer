@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Returns Domain، Finance و Inventory
 - **Scope** — Return Workflow / Disposition Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ refunded quantity از مقدار خرید مجاز بیشتر نشود. restock
 - پس از receipt و inspection نسخه‌دار، disposition policy محاسبه شود.
 - refund/restock با operation ID و نتیجه قطعی ثبت شوند. unknown query و reconciliation.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Refund و restock دو اثر مستقل‌اند و مقدار هرکدام بر receipt و inspection revision معتبر محدود می‌شود. موفقیت یکی دلیل اعلام موفقیت دیگری نیست. تغییر inspection بعد از refund به adjustment مجاز نیاز دارد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ refunded quantity از مقدار خرید مجاز بیشتر نشود. restock
 | partial received | فقط تعداد تأییدشده refund/restock شود. |
 | refund timeout | همان operation بازیابی شود. |
 | repeat inspection | revision قدیمی effect جدید تولید نکند. |
+| Refund موفق و restock timeout شود سپس inspection جدید ثبت شود | شناسه refund قبلی اثر مجدد نسازد. restock UNKNOWN استعلام و تغییر revision با مسیر اصلاح مستقل بررسی شود. |
+| RMA و Sync رویداد carrier | در ۴ هزار event/s و ۱۰ هزار query/s، p95 ایجاد RMA کمتر از ۳۰۰ms و p99 sync carrier کمتر از ۶۰s باشد و اثر مالی و موجودی یکتا بماند. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ refunded quantity از مقدار خرید مجاز بیشتر نشود. restock
 **Rollout**
 
 pilot برای انبار و carrier محدود، compare finance و inventory reconciliation، سپس چند کانال.
+
+**معیار عبور rollout**
+
+pilot انبار با برگشت جزئی، کالا آسیب‌دیده و خطای مالی؛ reconcile refund و stock movement قبل از گروه بعد.
 
 **Rollback / Recovery**
 

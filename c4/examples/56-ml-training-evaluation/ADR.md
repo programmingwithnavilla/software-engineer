@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم ML Platform و Model Owner
 - **Scope** — Evaluation Worker / Release Gate
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@ model candidate به run، dataset snapshot، code digest و evaluation report �
 - checkpoint دوره‌ای و fenced attempt از overwrite جلوگیری کند.
 - evaluation مستقل با split ثابت و معیارهای baseline ثبت شود. فقط gate مصوب candidate را publish کند.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Probe کیفیت باید نسخه dataset، split، تعریف metric و baseline را pin کند. برای ارزیابی stochastic tolerance و seed تعریف شود. metric good روی dataset تغییر کرده قابل مقایسه مستقیم با baseline قبلی نیست.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@ model candidate به run، dataset snapshot، code digest و evaluation report �
 | run replay | lineage و config یکسان قابل بازیابی باشد. |
 | worker kill | restart از checkpoint معتبر و attempt تازه باشد. |
 | quality regression | مدل دارای افت بیش از threshold به registry approved منتقل نشود. |
+| تغییر dataset ارزیابی در میانه retry gate | candidate فقط با همان digest dataset و معیار ثبت‌شده ارزیابی شود یا run جدید نیاز داشته باشد. verdict با ورودی مخلوط صادر نشود. |
+| پذیرش job و در دسترس بودن GPU | در بار ۱۰۰۰ run/day و ۴ هزار GPU slot هم‌زمان، p95 پذیرش کمتر از ۴۰۰ms و p95 شروع با سهمیه و منبع آزاد کمتر از ۶۰s باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@ model candidate به run، dataset snapshot، code digest و evaluation report �
 **Rollout**
 
 ابتدا ثبت lineage و report-only gate، سپس enforce در مدل کم‌ریسک و shadow evaluation قبل از deployment.
+
+**معیار عبور rollout**
+
+gate ابتدا report-only روی مدل مرجع اجرا شود. عدم نشت train/test و قابلیت بازسازی metric قبل از اجازه publish بررسی گردد.
 
 **Rollback / Recovery**
 

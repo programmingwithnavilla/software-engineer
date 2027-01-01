@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Assessment Platform و مسئول آزمون
 - **Scope** — Exam API / Deadline Policy
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - زمان DB و state در تراکنش cutoff را enforce کند. auto-submit نیز همان transition را اجرا کند.
 - grading job فقط از submission frozen با rubric digest استفاده و نتیجه را نسخه‌دار ثبت کند.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+idempotency autosave باید attempt، سوال و revision ورودی را bind کند. deadline از زمان معتبر DB در نقطه commit تعریف شود. submission frozen شامل digest پاسخ‌ها و cutoff است و هر اصلاح نمره revision مستقل دارد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | connection loss | آخرین revision تأییدشده بازیابی شود. |
 | submit race | فقط یک submission و grade request ایجاد شود. |
 | load | 20k submit/s با p95 ≤500ms. |
+| ACK آخرین autosave گم شود و بعد از freeze همان درخواست retry شود | receipt قبلی در صورت commit معتبر برگردد. اگر عملیات قبل از freeze ثبت نشده بود، submission تغییر نکند. |
+| Autosave هم‌زمان با موج submit | در ۱۰۰ هزار داوطلب، ۱۰ هزار autosave/s و پیک ۲۰ هزار submit/s، p95 ثبت پایدار پاسخ کمتر از ۲۰۰ms و p95 receipt submit کمتر از ۵۰۰ms باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 آزمون کوچک با fault injection و rehearsal روز آزمون، سپس افزایش cohort. در incident state و receipt را reconcile کنید.
+
+**معیار عبور rollout**
+
+تمرین offline/reconnect و بار هم‌زمان deadline را با rubric و زمان معتبر آزمایشی انجام دهید. zero overwrite پس از freeze شرط ورود آزمون واقعی.
 
 **Rollback / Recovery**
 

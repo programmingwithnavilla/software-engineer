@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Data Governance و Data Producer
 - **Scope** — Validation Worker / Quality Gate
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - ruleهای hard و warn جدا تعریف شوند. hard failure انتشار را مسدود کند.
 - waiver محدود قبل از publish بازبینی شود و manifest فقط به run پذیرفته ارجاع دهد.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Waiver باید علاوه بر rule و dataset version، snapshot hash، scope و زمان انقضا را مشخص کند. publish و مصرف waiver به همان اجرای Gate و revision جاری وابسته باشند. waiver مجاز تنها برای rule قابل استثنا اثر دارد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | missing mandatory field | hard failure هیچ manifest فعال ایجاد نکند. |
 | concurrent waiver | waiver خارج از scope مجوز انتشار ندهد. |
 | capacity | 40 TB/day در throughput هدف پردازش شود. |
+| waiver معتبر برای snapshot A پس از انتشار snapshot B replay شود | انتشار B با waiver A مجاز نباشد. hard rule غیرقابل استثنا همچنان publication را مسدود کند. |
+| موج run و throughput اعتبارسنجی | پیک ۱۰۰ run/min با پذیرش p95 کمتر از ۳۰۰ms؛ گزارش نمونه تا ۲ GB با p95 کمتر از ۵ دقیقه و throughput موازی هدف ۵ GB/s. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 قواعد report-only روی dataset منتخب، سپس hard gate برای critical datasets. بازگشت به contract قبلی با نسخه انتشار جدید.
+
+**معیار عبور rollout**
+
+قبل از افزایش datasets enforce شده، اختلاف hard-fail، warning و waiverهای مصرف‌شده در report-only با مالک داده تأیید شود.
 
 **Rollback / Recovery**
 

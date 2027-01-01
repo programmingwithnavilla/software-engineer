@@ -6,6 +6,7 @@
 
 - **Status** — Proposed (پیشنهادی برای تمرین معماری)
 - **Date** — 2026-12-30
+- **Last reviewed** — 2027-01-01
 - **Decision owner** — تیم Billing و Finance
 - **Scope** — Billing Worker / Proration Calculator
 - **Related design** — [C4 Architecture و ERD](README.md)
@@ -53,7 +54,9 @@
 - proration بر interval باقی‌مانده و policy rounding محاسبه و lineهای credit/debit ذخیره شوند.
 - Invoice unique operation و charge idempotent. payment unknown با استعلام حل شود.
 
-انتخاب با تمرکز بر invariant و اهداف بار انجام شده است. ارزش تصمیم به صحت قرارداد اجزا و نتیجه آزمایش‌های پذیرش وابسته است.
+**قرارداد اجرایی و مرز سازگاری**
+
+Timeline باید ترتیب چند plan change با effective_at مساوی را تعیین کند و از overlap بازه‌های مؤثر جلوگیری کند. rounding و currency minor units در invoice pin شود. اختلاف جمع بر اساس policy rounding به line مشخص تخصیص یابد.
 
 ## 5. Consequences — پیامدها و Trade-offs
 
@@ -77,6 +80,8 @@
 | mid-period upgrade | credit و debit با expected golden data برابر باشند. |
 | retry billing | invoice/charge جدید ساخته نشود. |
 | capacity | 5M subscriptions در 4h پردازش شود. |
+| دو plan change هم‌زمان در وسط دوره با ترتیب دریافت متفاوت | حالت نهایی و جمع credit/debit طبق ترتیب ثابت منبع یکسان باشد. invoice تکراری اثر مالی اضافه نسازد. |
+| تغییر plan در موج billing | در هزار plan-change/s و ۱۰ هزار billing item/s، p95 plan change کمتر از ۲۵۰ms و batch پنج میلیون اشتراک زیر ۴ ساعت با duplicate invoice صفر باشد. |
 
 آزمون‌ها باید با بار و failure model تعریف‌شده انجام شوند. status تا تأیید نتایج Proposed باقی می‌ماند.
 
@@ -85,6 +90,10 @@
 **Rollout**
 
 shadow billing روی نمونه دوره‌های قبلی، مقایسه مالی و approval. rollout cohort کوچک و reconcile روزانه.
+
+**معیار عبور rollout**
+
+پیش از cohort بعدی، برابری lineها و جمع cents در batch سایه و reconcile receiptهای charge در نسل فعلی اثبات شود.
 
 **Rollback / Recovery**
 

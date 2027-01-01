@@ -6,7 +6,8 @@
 
 - **Status** — Proposed، پیشنهادی برای تمرین
 - **Date** — 2027-01-01
-- **Decision owner** — تیم مالک سرویس و Technical Team Lead (نقش پیشنهادی)
+- **Last reviewed** — 2027-01-01
+- **Decision owner** — تیم Matching Engine و Market Data (نقش پیشنهادی)
 - **Scope** — sequencer هر ابزار و journal پایدار با snapshot
 - **Related design** — [صورت مسئله و پاسخ معماری](39-exchange-order-matching-README.md)
 
@@ -52,6 +53,10 @@ Gateway فرمان معتبر را به sequencer اختصاصی هر ابزار
 
 sequence و trade ID در replay یکسان و رهبر قبلی fenced باشد.
 
+**قرارداد اجرایی و مرز سازگاری**
+
+هر instrument تنها یک writer با epoch معتبر دارد. ACK بعد از commit journal طبق مدل خرابی و trade IDs deterministic است. feed باید gap بر sequence را گزارش و از checkpoint معتبر بازیابی کند.
+
 ## 5. Consequences — پیامدها و کنترل ریسک
 
 - **مزیت** — ترتیب ثابت و replay.
@@ -68,7 +73,7 @@ sequence و trade ID در replay یکسان و رهبر قبلی fenced باشد
 | آزمون | معیار پذیرش |
 | --- | --- |
 | crash پس از journal قبل از ACK و رقابت failover | sequence و trade ID در replay یکسان و رهبر قبلی fenced باشد |
-| Recovery test | همان سناریو را با قطع فرآیند در مرز ثبت نتیجه و سپس بازیابی اجرا کنید. شرط صحت بخش ۴ باید پس از بازیابی نیز برقرار باشد. |
+| Leader پس از ارسال ACK و قبل از feed crash شود و cancel همان شناسه retry شود | همان order state/trade IDs از journal بازسازی و feed از sequence بدون gap منطقی ادامه یابد. |
 | بار و سطح خدمت | بار پیک و الگوی دسترسی سناریو را اعمال و latency، availability و backlog مرتبط را ثبت کنید. معیارهای اصلی — Availability هدف 99.99% در ساعات کاری فرضی. p99 تصمیم موتور تطبیق زیر 2ms؛ مسیر API و persistence جدا سنجیده شود. |
 | Rollback drill | برنامهٔ بازگشت بخش ۷ در محیط آزمایشی اجرا شود. داده و اثرهای پذیرفته‌شده با وضعیت مرجع تطبیق داده شوند. |
 
@@ -78,9 +83,9 @@ sequence و trade ID در replay یکسان و رهبر قبلی fenced باشد
 
 **Rollout**
 
-ابتدا قرارداد داده و API سناریو را با پیاده‌سازی پیشنهادی تطبیق دهید و آزمون بازگشت را آماده کنید. آزمون crash پس از journal قبل از ACK و رقابت failover با دادهٔ آزمایشی و بدون اثر بیرونی واقعی اجرا شود. نتیجه با قید «sequence و trade ID در replay یکسان و رهبر قبلی fenced باشد» مقایسه شود.
+replay تاریخی آزمایشی و shadow order book با engine مرجع انجام شود. cutover یک instrument فقط پس از برابری digest و barrier sequence.
 
-ورود ترافیک واقعی با یک گروه محدود و پس از موفقیت آزمون «crash پس از journal قبل از ACK و رقابت failover» انجام شود. معیارهای بخش ۲ در هر مرحله سنجیده شوند و در صورت نقض شرط صحت، گسترش انتشار متوقف شود.
+در هر مرحله معیارهای بخش ۲ و آزمون‌های بخش ۶ بررسی شوند. نقض شرط صحت به توقف گسترش منجر می‌شود.
 
 **Rollback / Recovery**
 
@@ -88,7 +93,7 @@ sequence و trade ID در replay یکسان و رهبر قبلی fenced باشد
 
 ## 8. Review Trigger — شرایط بازنگری
 
-عبور hot instrument از ظرفیت تک‌نویس. در بازنگری، مالک تصمیم شاخص‌های بخش ۲ و نتایج جدید آزمون‌های بخش ۶ را بررسی کند.
+عبور hot instrument از ظرفیت تک‌نویس. عبور از SLO مسئله یا نقض شرط صحت بخش ۴، بازبینی تصمیم را الزامی می‌کند. مالک تصمیم شواهد آزمون بخش ۶ را برای رفع علت ثبت کند.
 
 [بازگشت به صورت مسئله و پاسخ](39-exchange-order-matching-README.md)
 
