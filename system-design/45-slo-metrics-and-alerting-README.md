@@ -2,6 +2,8 @@
 
 # 45 SLO Metrics and Alerting
 
+[ADR-0001 — سند تصمیم معماری](45-slo-metrics-and-alerting-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **پلتفرم پایش Metric و هشدار SLO — تمرکز: گردآوری سری‌زمانی و کاهش cardinality**

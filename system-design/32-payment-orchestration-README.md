@@ -2,6 +2,8 @@
 
 # 32 Payment Orchestration
 
+[ADR-0001 — سند تصمیم معماری](32-payment-orchestration-ADR.md)
+
 **سطح ۴ — حساس مالی و پردازش قابل اعتماد**
 
 **هماهنگ‌سازی پرداخت چنددرگاهی — تمرکز: Idempotency و نتیجه نامشخص بیرونی**

@@ -2,6 +2,8 @@
 
 # 44 Multi Warehouse Allocation
 
+[ADR-0001 — سند تصمیم معماری](44-multi-warehouse-allocation-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **رزرو و تخصیص موجودی چندانباره — تمرکز: Saga و جبران شکست جزئی**

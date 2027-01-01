@@ -2,6 +2,8 @@
 
 # 46 Backup and Disaster Recovery
 
+[ADR-0001 — سند تصمیم معماری](46-backup-and-disaster-recovery-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **هماهنگ‌سازی پشتیبان‌گیری و بازیابی بحران — تمرکز: RPO، RTO و بازیابی قابل اثبات**

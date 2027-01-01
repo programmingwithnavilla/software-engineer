@@ -2,34 +2,34 @@
 
 # ۲۰ نمونه جدید طراحی معماری C4 برای Technical Team Lead (۲۱ تا ۴۰)
 
-این مجموعه ادامه تمرین‌های پیشرفته قبلی است. تمام ۲۰ سناریو دارای صورت مسئله، نیازمندی، اهداف تمرینی، پنج نمودار مستقل C1 تا C4 و ERD، روابط دارای جهت و پروتکل، قیدهای داده، پرسش دفاع معماری و پاسخ تشریحی هستند. فناوری‌ها و SLOها فرض طراحی و قابل ارزیابی با آزمون هستند.
+این مجموعه ادامه تمرین‌های پیشرفته قبلی است. تمام ۲۰ سناریو دارای ADR مستقل، صورت مسئله، نیازمندی، اهداف تمرینی، پنج نمودار مستقل C1 تا C4 و ERD، روابط دارای جهت و پروتکل، قیدهای داده، پرسش دفاع معماری و پاسخ تشریحی هستند. فناوری‌ها و SLOها فرض طراحی و قابل ارزیابی با آزمون هستند.
 
 [تمرین‌های ۱ تا ۲۰](../c4-team-lead-20/README.md) · [تمرین‌های ۴۱ تا ۷۰ و ADR](../c4-team-lead-41-70/README.md) · [تمرین‌های ۷۱ تا ۸۰](../c4-team-lead-71-80/README.md) · [فهرست C4](../README.md)
 
 ## Contents
 
-| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 |
-| --- | --- | --- | --- |
-| 21 | [مدیریت اعتراض و بازگشت اجباری وجه](#21-chargeback-and-dispute-management) | چرخه پرونده، مهلت پاسخ و ثبت مالی | Transition Policy |
-| 22 | [گردش کار احراز هویت مشتری](#22-kyc-case-management) | ارکستراسیون بررسی هویت، تصمیم نسخه‌دار و داده حساس | Policy Evaluator |
-| 23 | [حواله بین‌المللی و تبدیل ارز](#23-cross-border-remittance) | Quote زمان‌دار، FX، مسیر تسویه و نتیجه نامعلوم | Payout State Policy |
-| 24 | [موتور محاسبه مالیات و صدور فاکتور](#24-tax-and-invoice-calculation-engine) | قانون نسخه‌دار، rounding و بازتولید تاریخی | Rounding Policy |
-| 25 | [سامانه حق دسترسی مبتنی بر قرارداد](#25-contract-entitlement-service) | مجوز مبتنی بر محصول، مصرف سهمیه و تغییر قرارداد | Quota Guard |
-| 26 | [سامانه رخداد حسابرسی چندمستاجری](#26-multi-tenant-audit-log) | تمامیت رخداد، جست‌وجو و retention | Integrity Sealer |
-| 27 | [هماهنگ‌سازی حذف داده شخصی](#27-privacy-erasure-orchestration) | Data inventory، حذف توزیع‌شده و اثبات تکمیل | Erasure Policy |
-| 28 | [پردازش سند و استخراج متن](#28-document-ingestion-and-ocr) | پردازش فایل سنگین، صف چندمرحله‌ای و کیفیت | Result Aggregator |
-| 29 | [مخزن Artifact نرم‌افزاری](#29-software-artifact-registry) | Content addressability، تغییرناپذیری و زنجیره تأمین | Reference Guard |
-| 30 | [سامانه مدیریت تنظیمات توزیع‌شده](#30-distributed-configuration-service) | نسخه تنظیمات، پخش سریع و سازگاری rollout | Generation Resolver |
-| 31 | [سرویس هماهنگی قفل و Lease توزیع‌شده](#31-distributed-lock-and-lease-coordination) | Linearizability، fencing و تحمل partition | Lease Transition Policy |
-| 32 | [پلتفرم بررسی و تعدیل محتوا](#32-content-moderation-platform) | پردازش ناهم‌زمان، تصمیم نسخه‌دار و صف انسانی | Decision Policy |
-| 33 | [پلتفرم پیشنهاد شخصی‌سازی‌شده](#33-personalized-recommendation-platform) | Candidate retrieval، ranking و تازگی ویژگی‌ها | Eligibility Filter |
-| 34 | [پلتفرم ذخیره‌سازی اشیای توزیع‌شده](#34-distributed-object-storage-platform) | Multipart upload، durability و metadata consistency | Durability Guard |
-| 35 | [پلتفرم مهاجرت Schema دیتابیس](#35-database-schema-migration-platform) | Online migration، Backfill و سازگاری چندنسخه‌ای | Stage Transition Policy |
-| 36 | [پلتفرم مدیریت Incident و On-call](#36-incident-management-platform) | Deduplication هشدار، هماهنگی پاسخ و timeline | Escalation Policy |
-| 37 | [پلتفرم پردازش جریان رویداد](#37-stream-processing-platform) | Event time، checkpoint، replay و اثر نهایی یکتا | Window State Engine |
-| 38 | [مدیریت چرخه گواهی و mTLS](#38-certificate-lifecycle-platform) | صدور و چرخش امن گواهی، ابطال و continuity | Issuance Policy |
-| 39 | [پلتفرم DNS مدیریت‌شده](#39-managed-dns-platform) | کنترل تغییر Zone، توزیع authoritative و TTL | Record Set Validator |
-| 40 | [پلتفرم خرید سازمانی و تأمین‌کننده](#40-supplier-procurement-platform) | استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای | Submission Policy |
+| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 | ADR |
+| --- | --- | --- | --- | --- |
+| 21 | [مدیریت اعتراض و بازگشت اجباری وجه](#21-chargeback-and-dispute-management) | چرخه پرونده، مهلت پاسخ و ثبت مالی | Transition Policy | [ADR](images/21-chargeback-dispute-management/ADR.md) |
+| 22 | [گردش کار احراز هویت مشتری](#22-kyc-case-management) | ارکستراسیون بررسی هویت، تصمیم نسخه‌دار و داده حساس | Policy Evaluator | [ADR](images/22-kyc-case-management/ADR.md) |
+| 23 | [حواله بین‌المللی و تبدیل ارز](#23-cross-border-remittance) | Quote زمان‌دار، FX، مسیر تسویه و نتیجه نامعلوم | Payout State Policy | [ADR](images/23-cross-border-remittance/ADR.md) |
+| 24 | [موتور محاسبه مالیات و صدور فاکتور](#24-tax-and-invoice-calculation-engine) | قانون نسخه‌دار، rounding و بازتولید تاریخی | Rounding Policy | [ADR](images/24-tax-invoicing-engine/ADR.md) |
+| 25 | [سامانه حق دسترسی مبتنی بر قرارداد](#25-contract-entitlement-service) | مجوز مبتنی بر محصول، مصرف سهمیه و تغییر قرارداد | Quota Guard | [ADR](images/25-contract-entitlement-service/ADR.md) |
+| 26 | [سامانه رخداد حسابرسی چندمستاجری](#26-multi-tenant-audit-log) | تمامیت رخداد، جست‌وجو و retention | Integrity Sealer | [ADR](images/26-multi-tenant-audit-log/ADR.md) |
+| 27 | [هماهنگ‌سازی حذف داده شخصی](#27-privacy-erasure-orchestration) | Data inventory، حذف توزیع‌شده و اثبات تکمیل | Erasure Policy | [ADR](images/27-privacy-erasure-orchestration/ADR.md) |
+| 28 | [پردازش سند و استخراج متن](#28-document-ingestion-and-ocr) | پردازش فایل سنگین، صف چندمرحله‌ای و کیفیت | Result Aggregator | [ADR](images/28-document-ingestion-and-ocr/ADR.md) |
+| 29 | [مخزن Artifact نرم‌افزاری](#29-software-artifact-registry) | Content addressability، تغییرناپذیری و زنجیره تأمین | Reference Guard | [ADR](images/29-software-artifact-registry/ADR.md) |
+| 30 | [سامانه مدیریت تنظیمات توزیع‌شده](#30-distributed-configuration-service) | نسخه تنظیمات، پخش سریع و سازگاری rollout | Generation Resolver | [ADR](images/30-distributed-config-service/ADR.md) |
+| 31 | [سرویس هماهنگی قفل و Lease توزیع‌شده](#31-distributed-lock-and-lease-coordination) | Linearizability، fencing و تحمل partition | Lease Transition Policy | [ADR](images/31-distributed-lock-coordination/ADR.md) |
+| 32 | [پلتفرم بررسی و تعدیل محتوا](#32-content-moderation-platform) | پردازش ناهم‌زمان، تصمیم نسخه‌دار و صف انسانی | Decision Policy | [ADR](images/32-content-moderation-platform/ADR.md) |
+| 33 | [پلتفرم پیشنهاد شخصی‌سازی‌شده](#33-personalized-recommendation-platform) | Candidate retrieval، ranking و تازگی ویژگی‌ها | Eligibility Filter | [ADR](images/33-personalized-recommendation-platform/ADR.md) |
+| 34 | [پلتفرم ذخیره‌سازی اشیای توزیع‌شده](#34-distributed-object-storage-platform) | Multipart upload، durability و metadata consistency | Durability Guard | [ADR](images/34-object-storage-platform/ADR.md) |
+| 35 | [پلتفرم مهاجرت Schema دیتابیس](#35-database-schema-migration-platform) | Online migration، Backfill و سازگاری چندنسخه‌ای | Stage Transition Policy | [ADR](images/35-database-schema-migration-platform/ADR.md) |
+| 36 | [پلتفرم مدیریت Incident و On-call](#36-incident-management-platform) | Deduplication هشدار، هماهنگی پاسخ و timeline | Escalation Policy | [ADR](images/36-incident-management-platform/ADR.md) |
+| 37 | [پلتفرم پردازش جریان رویداد](#37-stream-processing-platform) | Event time، checkpoint، replay و اثر نهایی یکتا | Window State Engine | [ADR](images/37-stream-processing-platform/ADR.md) |
+| 38 | [مدیریت چرخه گواهی و mTLS](#38-certificate-lifecycle-platform) | صدور و چرخش امن گواهی، ابطال و continuity | Issuance Policy | [ADR](images/38-certificate-lifecycle-platform/ADR.md) |
+| 39 | [پلتفرم DNS مدیریت‌شده](#39-managed-dns-platform) | کنترل تغییر Zone، توزیع authoritative و TTL | Record Set Validator | [ADR](images/39-managed-dns-platform/ADR.md) |
+| 40 | [پلتفرم خرید سازمانی و تأمین‌کننده](#40-supplier-procurement-platform) | استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای | Submission Policy | [ADR](images/40-supplier-procurement-platform/ADR.md) |
 
 **روش استفاده**
 
@@ -46,6 +46,8 @@
 <div dir="rtl">
 
 **مدیریت اعتراض و بازگشت اجباری وجه** — چرخه پرونده، مهلت پاسخ و ثبت مالی
+
+[ADR-0001 — سند تصمیم معماری](images/21-chargeback-dispute-management/ADR.md)
 
 ### صورت مسئله
 
@@ -240,6 +242,8 @@ Component انتخاب‌شده `Transition Policy`. کلاس `TransitionPolicy`
 
 **گردش کار احراز هویت مشتری** — ارکستراسیون بررسی هویت، تصمیم نسخه‌دار و داده حساس
 
+[ADR-0001 — سند تصمیم معماری](images/22-kyc-case-management/ADR.md)
+
 ### صورت مسئله
 
 سامانه افتتاح حساب مدارک هویتی و نتیجه ارائه‌دهندگان بررسی را جمع‌آوری کند، پرونده‌های مبهم را به بررسی انسانی ببرد و تصمیم و دلایل آن را ثبت کند. سیاست کسب‌وکار در این تمرین فرضی است.
@@ -425,6 +429,8 @@ policy_version و evidence_hash هر تصمیم ثابت‌اند. provider_ref 
 <div dir="rtl">
 
 **حواله بین‌المللی و تبدیل ارز** — Quote زمان‌دار، FX، مسیر تسویه و نتیجه نامعلوم
+
+[ADR-0001 — سند تصمیم معماری](images/23-cross-border-remittance/ADR.md)
 
 ### صورت مسئله
 
@@ -614,6 +620,8 @@ Quote هنگام پذیرش به صورت snapshot ثبت می‌شود و مص�
 
 **موتور محاسبه مالیات و صدور فاکتور** — قانون نسخه‌دار، rounding و بازتولید تاریخی
 
+[ADR-0001 — سند تصمیم معماری](images/24-tax-invoicing-engine/ADR.md)
+
 ### صورت مسئله
 
 یک پلتفرم فروش با حوزه‌های مالیاتی متفاوت باید مبلغ فاکتور را طبق قواعد فرضی معتبر در زمان تراکنش محاسبه و فاکتور صادرشده را برای حسابرسی قابل بازتولید کند.
@@ -795,6 +803,8 @@ Golden dataset با تیم مالی برای قواعد و rounding ساخته �
 
 **سامانه حق دسترسی مبتنی بر قرارداد** — مجوز مبتنی بر محصول، مصرف سهمیه و تغییر قرارداد
 
+[ADR-0001 — سند تصمیم معماری](images/25-contract-entitlement-service/ADR.md)
+
 ### صورت مسئله
 
 محصول SaaS باید تعیین کند هر مشتری براساس قرارداد چه قابلیت‌ها و محدودیت‌هایی دارد و مصرف را ثبت کند. تغییر طرح و لغو قرارداد باید در سیاست دسترسی اثر داشته باشند.
@@ -973,6 +983,8 @@ used + reserved نباید از hard quota فراتر رود. reserve، commit �
 <div dir="rtl">
 
 **سامانه رخداد حسابرسی چندمستاجری** — تمامیت رخداد، جست‌وجو و retention
+
+[ADR-0001 — سند تصمیم معماری](images/26-multi-tenant-audit-log/ADR.md)
 
 ### صورت مسئله
 
@@ -1153,6 +1165,8 @@ schema رخداد و redaction با تیم امنیت تعیین شود. onboard
 <div dir="rtl">
 
 **هماهنگ‌سازی حذف داده شخصی** — Data inventory، حذف توزیع‌شده و اثبات تکمیل
+
+[ADR-0001 — سند تصمیم معماری](images/27-privacy-erasure-orchestration/ADR.md)
 
 ### صورت مسئله
 
@@ -1335,6 +1349,8 @@ unique روی request_id و dataset_id اعمال شود. complete فقط بعد
 <div dir="rtl">
 
 **پردازش سند و استخراج متن** — پردازش فایل سنگین، صف چندمرحله‌ای و کیفیت
+
+[ADR-0001 — سند تصمیم معماری](images/28-document-ingestion-and-ocr/ADR.md)
 
 ### صورت مسئله
 
@@ -1519,6 +1535,8 @@ job جدید با model_version جدید ایجاد می‌شود. نتیجه ق
 <div dir="rtl">
 
 **مخزن Artifact نرم‌افزاری** — Content addressability، تغییرناپذیری و زنجیره تأمین
+
+[ADR-0001 — سند تصمیم معماری](images/29-software-artifact-registry/ADR.md)
 
 ### صورت مسئله
 
@@ -1706,6 +1724,8 @@ tag ممکن است تغییر کند. deployment باید digest immutable و m
 
 **سامانه مدیریت تنظیمات توزیع‌شده** — نسخه تنظیمات، پخش سریع و سازگاری rollout
 
+[ADR-0001 — سند تصمیم معماری](images/30-distributed-config-service/ADR.md)
+
 ### صورت مسئله
 
 هزاران instance برنامه تنظیمات غیرمحرمانه خود را از سرویس مرکزی دریافت می‌کنند. تغییر باید validate، مرحله‌ای منتشر و در صورت خطا rollback شود.
@@ -1884,6 +1904,8 @@ SDK و schema contract مالک مشخص داشته باشند. ابتدا مح�
 
 **سرویس هماهنگی قفل و Lease توزیع‌شده** — Linearizability، fencing و تحمل partition
 
+[ADR-0001 — سند تصمیم معماری](images/31-distributed-lock-coordination/ADR.md)
+
 ### صورت مسئله
 
 Workerهای چند میزبان برای منابع مشترک به lease کوتاه‌مدت، تمدید و آزادسازی نیاز دارند. worker قدیمی پس از وقفه یا قطع شبکه نباید بتواند روی منبع حفاظت‌شده بنویسد.
@@ -2056,6 +2078,8 @@ B token بزرگ‌تر دارد. مقصد پس از مشاهده token جدید
 <div dir="rtl">
 
 **پلتفرم بررسی و تعدیل محتوا** — پردازش ناهم‌زمان، تصمیم نسخه‌دار و صف انسانی
+
+[ADR-0001 — سند تصمیم معماری](images/32-content-moderation-platform/ADR.md)
 
 ### صورت مسئله
 
@@ -2239,6 +2263,8 @@ Component انتخاب‌شده `Decision Policy`. کلاس `DecisionPolicy` م�
 <div dir="rtl">
 
 **پلتفرم پیشنهاد شخصی‌سازی‌شده** — Candidate retrieval، ranking و تازگی ویژگی‌ها
+
+[ADR-0001 — سند تصمیم معماری](images/33-personalized-recommendation-platform/ADR.md)
 
 ### صورت مسئله
 
@@ -2429,6 +2455,8 @@ CTR یکی از معیارهاست. کیفیت، conversion، latency، تنوع
 
 **پلتفرم ذخیره‌سازی اشیای توزیع‌شده** — Multipart upload، durability و metadata consistency
 
+[ADR-0001 — سند تصمیم معماری](images/34-object-storage-platform/ADR.md)
+
 ### صورت مسئله
 
 سرویس عمومی ذخیره‌سازی فایل باید objectهای بزرگ را به‌صورت multipart دریافت و دانلود، نسخه‌گذاری و lifecycle را پشتیبانی کند. شکست node نباید object تأییدشده را غیرقابل بازخوانی کند.
@@ -2608,6 +2636,8 @@ GET فقط نسخه commit‌شده را می‌بیند. partهای آماده 
 <div dir="rtl">
 
 **پلتفرم مهاجرت Schema دیتابیس** — Online migration، Backfill و سازگاری چندنسخه‌ای
+
+[ADR-0001 — سند تصمیم معماری](images/35-database-schema-migration-platform/ADR.md)
 
 ### صورت مسئله
 
@@ -2797,6 +2827,8 @@ ADR برای هر migration حساس و برنامه مسئولیت target. اب
 
 **پلتفرم مدیریت Incident و On-call** — Deduplication هشدار، هماهنگی پاسخ و timeline
 
+[ADR-0001 — سند تصمیم معماری](images/36-incident-management-platform/ADR.md)
+
 ### صورت مسئله
 
 هشدارهای چند مانیتورینگ باید هم‌بسته شوند، به فرد on-call برسند، escalation داشته باشند و timeline اقدامات حادثه قابل بازسازی بماند.
@@ -2979,6 +3011,8 @@ runbook مالک هر service و مسیر fallback مشخص شود. تست end-t
 <div dir="rtl">
 
 **پلتفرم پردازش جریان رویداد** — Event time، checkpoint، replay و اثر نهایی یکتا
+
+[ADR-0001 — سند تصمیم معماری](images/37-stream-processing-platform/ADR.md)
 
 ### صورت مسئله
 
@@ -3165,6 +3199,8 @@ checkpoint شامل offset و snapshot consistent است. sink effect فقط د�
 
 **مدیریت چرخه گواهی و mTLS** — صدور و چرخش امن گواهی، ابطال و continuity
 
+[ADR-0001 — سند تصمیم معماری](images/38-certificate-lifecycle-platform/ADR.md)
+
 ### صورت مسئله
 
 در یک سازمان، صدها هزار workload برای ارتباط mTLS به گواهی کوتاه‌عمر نیاز دارند. صدور باید پس از اثبات هویت workload، renewal قبل از انقضا، انتشار trust bundle و ابطال کنترل‌شده انجام شود.
@@ -3349,6 +3385,8 @@ serial در حوزه issuer یکتا است. private key در مدل و سروی
 
 **پلتفرم DNS مدیریت‌شده** — کنترل تغییر Zone، توزیع authoritative و TTL
 
+[ADR-0001 — سند تصمیم معماری](images/39-managed-dns-platform/ADR.md)
+
 ### صورت مسئله
 
 مدیران محصول می‌خواهند دامنه و zone رکوردهای DNS را مدیریت کنند و تغییرات معتبر با تأخیر کم به authoritative DNS nodeهای چند منطقه منتشر شوند. Resolverهای بیرونی cache دارند.
@@ -3530,6 +3568,8 @@ serial انتشار برای zone افزایشی است. مجموعه رکورد
 <div dir="rtl">
 
 **پلتفرم خرید سازمانی و تأمین‌کننده** — استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای
+
+[ADR-0001 — سند تصمیم معماری](images/40-supplier-procurement-platform/ADR.md)
 
 ### صورت مسئله
 

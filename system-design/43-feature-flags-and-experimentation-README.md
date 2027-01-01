@@ -2,6 +2,8 @@
 
 # 43 Feature Flags and Experimentation
 
+[ADR-0001 — سند تصمیم معماری](43-feature-flags-and-experimentation-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **سامانه Feature Flag و آزمایش A/B — تمرکز: Control Plane در برابر Data Plane**

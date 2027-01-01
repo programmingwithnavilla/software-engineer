@@ -2,6 +2,8 @@
 
 # 47 Secrets Management and Rotation
 
+[ADR-0001 — سند تصمیم معماری](47-secrets-management-and-rotation-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **مدیریت رازها و چرخش کلید سازمانی — تمرکز: امنیت، نسخه‌بندی و چرخه Rotation**

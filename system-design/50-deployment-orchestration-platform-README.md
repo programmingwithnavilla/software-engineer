@@ -2,6 +2,8 @@
 
 # 50 Deployment Orchestration Platform
 
+[ADR-0001 — سند تصمیم معماری](50-deployment-orchestration-platform-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **پلتفرم هماهنگ‌سازی استقرار نرم‌افزار — تمرکز: Release Safety، progressive delivery و عملیات تیمی**

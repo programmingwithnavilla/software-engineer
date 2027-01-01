@@ -2,6 +2,8 @@
 
 # 18 Notification Delivery
 
+[ADR-0001 — سند تصمیم معماری](18-notification-delivery-ADR.md)
+
 **سطح ۲ — متوسط و سرویس‌های سازمانی**
 
 **سامانه ارسال اعلان چندکاناله**

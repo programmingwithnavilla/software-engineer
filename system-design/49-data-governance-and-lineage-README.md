@@ -2,6 +2,8 @@
 
 # 49 Data Governance and Lineage
 
+[ADR-0001 — سند تصمیم معماری](49-data-governance-and-lineage-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **پلتفرم حاکمیت داده و Lineage سازمانی — تمرکز: فراداده گرافی، نسخه و دسترسی**

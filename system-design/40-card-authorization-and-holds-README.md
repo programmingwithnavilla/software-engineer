@@ -2,6 +2,8 @@
 
 # 40 Card Authorization and Holds
 
+[ADR-0001 — سند تصمیم معماری](40-card-authorization-and-holds-ADR.md)
+
 **سطح ۴ — حساس مالی و پردازش قابل اعتماد**
 
 **سامانه مجوز کارت و رزرو مبلغ — تمرکز: Authorization، Capture و Reversal**

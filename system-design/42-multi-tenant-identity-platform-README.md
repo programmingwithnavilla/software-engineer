@@ -2,6 +2,8 @@
 
 # 42 Multi Tenant Identity Platform
 
+[ADR-0001 — سند تصمیم معماری](42-multi-tenant-identity-platform-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **پلتفرم هویت و مجوز چندمستاجری — تمرکز: جداسازی Tenant، ابطال و ارزیابی مجوز**

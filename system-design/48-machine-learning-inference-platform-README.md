@@ -2,6 +2,8 @@
 
 # 48 Machine Learning Inference Platform
 
+[ADR-0001 — سند تصمیم معماری](48-machine-learning-inference-platform-ADR.md)
+
 **سطح ۵ — ارشد و معماری پلتفرم سازمانی**
 
 **پلتفرم سرویس‌دهی مدل یادگیری ماشین — تمرکز: مدیریت نسخه، SLA و rollout مدل**

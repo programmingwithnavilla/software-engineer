@@ -2,6 +2,8 @@
 
 # 19 Multi Tenant Knowledge Base
 
+[ADR-0001 — سند تصمیم معماری](19-multi-tenant-knowledge-base-ADR.md)
+
 **سطح ۲ — متوسط و سرویس‌های سازمانی**
 
 **سامانه پایگاه دانش چندمستاجری سازمانی**

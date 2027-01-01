@@ -2,6 +2,8 @@
 
 # 20 Event Analytics Dashboard
 
+[ADR-0001 — سند تصمیم معماری](20-event-analytics-dashboard-ADR.md)
+
 **سطح ۲ — متوسط و سرویس‌های سازمانی**
 
 **سامانه جمع‌آوری رویداد و داشبورد تحلیلی محصول**

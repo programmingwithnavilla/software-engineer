@@ -8,55 +8,55 @@
 
 **فهرست تمرین‌ها**
 
-| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 |
-| ---: | --- | --- | --- |
-| 01 | [درگاه متمرکز API و محدودسازی نرخ](#01-api-gateway-and-rate-limiting) | معماری توزیع‌شده | Rate Limiter |
-| 02 | [هویت و مجوز چندمستاجری سازمانی](#02-multi-tenant-identity-and-authorization) | امنیت و جداسازی داده | Policy Evaluator |
-| 03 | [سامانه Feature Flag و انتشار تدریجی قابلیت](#03-feature-flag-control-plane) | معماری قابلیت و انتشار | Version Policy |
-| 04 | [زمان‌بند توزیع‌شده و اجرای قابل اعتماد Job](#04-distributed-job-scheduler) | هم‌زمانی و قابلیت بازیابی | Lease Manager |
-| 05 | [پلتفرم انتشار Webhook قابل اعتماد](#05-reliable-webhook-delivery) | یکپارچه‌سازی غیرهم‌زمان | Signature Service |
-| 06 | [سامانه پیام‌رسان لحظه‌ای سازمانی](#06-real-time-enterprise-messaging) | ارتباط لحظه‌ای و ترتیب رویداد | Sequence Allocator |
-| 07 | [سامانه ویرایش هم‌زمان سند](#07-collaborative-document-editing) | هم‌زمانی و سازگاری نهایی | CRDT Merge Engine |
-| 08 | [پلتفرم پردازش و پخش ویدئو](#08-video-streaming-platform) | پردازش غیرهم‌زمان و تحویل محتوا | Transcode Engine |
-| 09 | [سامانه جست‌وجو و نمایه‌سازی سازمانی](#09-enterprise-search-and-indexing) | مدل خواندن و سازگاری نهایی | Version Guard |
-| 10 | [خط لوله تغییرات داده و CDC سازمانی](#10-change-data-capture-pipeline) | پردازش جریان و تکامل Schema | Schema Validator |
-| 11 | [سامانه اندازه‌گیری هوشمند مصرف و صورتحساب](#11-smart-meter-telemetry-and-billing) | IoT و پردازش داده حجیم | Interval Calculator |
-| 12 | [سامانه تخصیص لحظه‌ای سفر و راننده](#12-real-time-ride-dispatch) | پردازش مکانی و هم‌زمانی | Candidate Ranker |
-| 13 | [سامانه هماهنگ‌سازی پرداخت چنددرگاهی](#13-payment-orchestration-platform) | طراحی تراکنش بین سیستم‌ها | Payment State Policy |
-| 14 | [سامانه تسویه و واریز پذیرندگان](#14-merchant-settlement-and-payout) | پردازش دسته‌ای مالی و حسابرسی | Net Amount Calculator |
-| 15 | [سامانه تشکیل پرونده و ارزیابی وام بانکی](#15-bank-loan-origination-workflow) | گردش کار و تصمیم‌گیری نسخه‌دار | Credit Policy Engine |
-| 16 | [سامانه پایش تراکنش و کشف الگوهای پول‌شویی](#16-anti-money-laundering-monitoring) | پردازش جریان و بررسی پرونده | Scenario Engine |
-| 17 | [سامانه مدیریت رضایت و دسترسی Open Banking](#17-open-banking-consent-platform) | امنیت، رضایت و کنترل دسترسی | Consent Evaluator |
-| 18 | [سامانه گردش کار امضای دیجیتال اسناد](#18-digital-document-signing-workflow) | امنیت، شواهد و نسخه‌پذیری | Integrity Verifier |
-| 19 | [سامانه هماهنگ‌سازی پشتیبان‌گیری و بازیابی چندمنطقه‌ای](#19-multi-region-backup-and-recovery) | قابلیت بازیابی و مدیریت بحران | Backup Integrity Verifier |
-| 20 | [سامانه رزرو موجودی چندانباره و تخصیص کالا](#20-multi-warehouse-inventory-reservation) | تراکنش توزیع‌شده و جبران خطا | Allocation Planner |
+| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 | ADR |
+| ---: | --- | --- | --- | --- |
+| 01 | [درگاه متمرکز API و محدودسازی نرخ](#01-api-gateway-and-rate-limiting) | معماری توزیع‌شده | Rate Limiter | [ADR](images/01-api-gateway/ADR.md) |
+| 02 | [هویت و مجوز چندمستاجری سازمانی](#02-multi-tenant-identity-and-authorization) | امنیت و جداسازی داده | Policy Evaluator | [ADR](images/02-tenant-identity/ADR.md) |
+| 03 | [سامانه Feature Flag و انتشار تدریجی قابلیت](#03-feature-flag-control-plane) | معماری قابلیت و انتشار | Version Policy | [ADR](images/03-feature-flags/ADR.md) |
+| 04 | [زمان‌بند توزیع‌شده و اجرای قابل اعتماد Job](#04-distributed-job-scheduler) | هم‌زمانی و قابلیت بازیابی | Lease Manager | [ADR](images/04-job-scheduler/ADR.md) |
+| 05 | [پلتفرم انتشار Webhook قابل اعتماد](#05-reliable-webhook-delivery) | یکپارچه‌سازی غیرهم‌زمان | Signature Service | [ADR](images/05-webhook-delivery/ADR.md) |
+| 06 | [سامانه پیام‌رسان لحظه‌ای سازمانی](#06-real-time-enterprise-messaging) | ارتباط لحظه‌ای و ترتیب رویداد | Sequence Allocator | [ADR](images/06-chat/ADR.md) |
+| 07 | [سامانه ویرایش هم‌زمان سند](#07-collaborative-document-editing) | هم‌زمانی و سازگاری نهایی | CRDT Merge Engine | [ADR](images/07-collaboration/ADR.md) |
+| 08 | [پلتفرم پردازش و پخش ویدئو](#08-video-streaming-platform) | پردازش غیرهم‌زمان و تحویل محتوا | Transcode Engine | [ADR](images/08-video-streaming/ADR.md) |
+| 09 | [سامانه جست‌وجو و نمایه‌سازی سازمانی](#09-enterprise-search-and-indexing) | مدل خواندن و سازگاری نهایی | Version Guard | [ADR](images/09-search-index/ADR.md) |
+| 10 | [خط لوله تغییرات داده و CDC سازمانی](#10-change-data-capture-pipeline) | پردازش جریان و تکامل Schema | Schema Validator | [ADR](images/10-cdc-pipeline/ADR.md) |
+| 11 | [سامانه اندازه‌گیری هوشمند مصرف و صورتحساب](#11-smart-meter-telemetry-and-billing) | IoT و پردازش داده حجیم | Interval Calculator | [ADR](images/11-smart-meter/ADR.md) |
+| 12 | [سامانه تخصیص لحظه‌ای سفر و راننده](#12-real-time-ride-dispatch) | پردازش مکانی و هم‌زمانی | Candidate Ranker | [ADR](images/12-ride-dispatch/ADR.md) |
+| 13 | [سامانه هماهنگ‌سازی پرداخت چنددرگاهی](#13-payment-orchestration-platform) | طراحی تراکنش بین سیستم‌ها | Payment State Policy | [ADR](images/13-payment-orchestration/ADR.md) |
+| 14 | [سامانه تسویه و واریز پذیرندگان](#14-merchant-settlement-and-payout) | پردازش دسته‌ای مالی و حسابرسی | Net Amount Calculator | [ADR](images/14-settlement-payout/ADR.md) |
+| 15 | [سامانه تشکیل پرونده و ارزیابی وام بانکی](#15-bank-loan-origination-workflow) | گردش کار و تصمیم‌گیری نسخه‌دار | Credit Policy Engine | [ADR](images/15-loan-origination/ADR.md) |
+| 16 | [سامانه پایش تراکنش و کشف الگوهای پول‌شویی](#16-anti-money-laundering-monitoring) | پردازش جریان و بررسی پرونده | Scenario Engine | [ADR](images/16-aml-monitoring/ADR.md) |
+| 17 | [سامانه مدیریت رضایت و دسترسی Open Banking](#17-open-banking-consent-platform) | امنیت، رضایت و کنترل دسترسی | Consent Evaluator | [ADR](images/17-open-banking/ADR.md) |
+| 18 | [سامانه گردش کار امضای دیجیتال اسناد](#18-digital-document-signing-workflow) | امنیت، شواهد و نسخه‌پذیری | Integrity Verifier | [ADR](images/18-digital-signature/ADR.md) |
+| 19 | [سامانه هماهنگ‌سازی پشتیبان‌گیری و بازیابی چندمنطقه‌ای](#19-multi-region-backup-and-recovery) | قابلیت بازیابی و مدیریت بحران | Backup Integrity Verifier | [ADR](images/19-backup-recovery/ADR.md) |
+| 20 | [سامانه رزرو موجودی چندانباره و تخصیص کالا](#20-multi-warehouse-inventory-reservation) | تراکنش توزیع‌شده و جبران خطا | Allocation Planner | [ADR](images/20-warehouse-reservation/ADR.md) |
 
 **تمرین‌های جدید (۲۱ تا ۴۰)**
 
 هر لینک به صورت مسئله و پنج نمودار کامل در مجموعهٔ جدید می‌رود.
 
-| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 |
-| ---: | --- | --- | --- |
-| 21 | [مدیریت اعتراض و بازگشت اجباری وجه](../c4-team-lead-21-40/README.md#21-chargeback-and-dispute-management) | چرخه پرونده، مهلت پاسخ و ثبت مالی | Transition Policy |
-| 22 | [گردش کار احراز هویت مشتری](../c4-team-lead-21-40/README.md#22-kyc-case-management) | ارکستراسیون بررسی هویت، تصمیم نسخه‌دار و داده حساس | Policy Evaluator |
-| 23 | [حواله بین‌المللی و تبدیل ارز](../c4-team-lead-21-40/README.md#23-cross-border-remittance) | Quote زمان‌دار، FX، مسیر تسویه و نتیجه نامعلوم | Payout State Policy |
-| 24 | [موتور محاسبه مالیات و صدور فاکتور](../c4-team-lead-21-40/README.md#24-tax-and-invoice-calculation-engine) | قانون نسخه‌دار، rounding و بازتولید تاریخی | Rounding Policy |
-| 25 | [سامانه حق دسترسی مبتنی بر قرارداد](../c4-team-lead-21-40/README.md#25-contract-entitlement-service) | مجوز مبتنی بر محصول، مصرف سهمیه و تغییر قرارداد | Quota Guard |
-| 26 | [سامانه رخداد حسابرسی چندمستاجری](../c4-team-lead-21-40/README.md#26-multi-tenant-audit-log) | تمامیت رخداد، جست‌وجو و retention | Integrity Sealer |
-| 27 | [هماهنگ‌سازی حذف داده شخصی](../c4-team-lead-21-40/README.md#27-privacy-erasure-orchestration) | Data inventory، حذف توزیع‌شده و اثبات تکمیل | Erasure Policy |
-| 28 | [پردازش سند و استخراج متن](../c4-team-lead-21-40/README.md#28-document-ingestion-and-ocr) | پردازش فایل سنگین، صف چندمرحله‌ای و کیفیت | Result Aggregator |
-| 29 | [مخزن Artifact نرم‌افزاری](../c4-team-lead-21-40/README.md#29-software-artifact-registry) | Content addressability، تغییرناپذیری و زنجیره تأمین | Reference Guard |
-| 30 | [سامانه مدیریت تنظیمات توزیع‌شده](../c4-team-lead-21-40/README.md#30-distributed-configuration-service) | نسخه تنظیمات، پخش سریع و سازگاری rollout | Generation Resolver |
-| 31 | [سرویس هماهنگی قفل و Lease توزیع‌شده](../c4-team-lead-21-40/README.md#31-distributed-lock-and-lease-coordination) | Linearizability، fencing و تحمل partition | Lease Transition Policy |
-| 32 | [پلتفرم بررسی و تعدیل محتوا](../c4-team-lead-21-40/README.md#32-content-moderation-platform) | پردازش ناهم‌زمان، تصمیم نسخه‌دار و صف انسانی | Decision Policy |
-| 33 | [پلتفرم پیشنهاد شخصی‌سازی‌شده](../c4-team-lead-21-40/README.md#33-personalized-recommendation-platform) | Candidate retrieval، ranking و تازگی ویژگی‌ها | Eligibility Filter |
-| 34 | [پلتفرم ذخیره‌سازی اشیای توزیع‌شده](../c4-team-lead-21-40/README.md#34-distributed-object-storage-platform) | Multipart upload، durability و metadata consistency | Durability Guard |
-| 35 | [پلتفرم مهاجرت Schema دیتابیس](../c4-team-lead-21-40/README.md#35-database-schema-migration-platform) | Online migration، Backfill و سازگاری چندنسخه‌ای | Stage Transition Policy |
-| 36 | [پلتفرم مدیریت Incident و On-call](../c4-team-lead-21-40/README.md#36-incident-management-platform) | Deduplication هشدار، هماهنگی پاسخ و timeline | Escalation Policy |
-| 37 | [پلتفرم پردازش جریان رویداد](../c4-team-lead-21-40/README.md#37-stream-processing-platform) | Event time، checkpoint، replay و اثر نهایی یکتا | Window State Engine |
-| 38 | [مدیریت چرخه گواهی و mTLS](../c4-team-lead-21-40/README.md#38-certificate-lifecycle-platform) | صدور و چرخش امن گواهی، ابطال و continuity | Issuance Policy |
-| 39 | [پلتفرم DNS مدیریت‌شده](../c4-team-lead-21-40/README.md#39-managed-dns-platform) | کنترل تغییر Zone، توزیع authoritative و TTL | Record Set Validator |
-| 40 | [پلتفرم خرید سازمانی و تأمین‌کننده](../c4-team-lead-21-40/README.md#40-supplier-procurement-platform) | استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای | Submission Policy |
+| شماره | صورت مسئله | محور اصلی | Component انتخابی برای C4 | ADR |
+| ---: | --- | --- | --- | --- |
+| 21 | [مدیریت اعتراض و بازگشت اجباری وجه](../c4-team-lead-21-40/README.md#21-chargeback-and-dispute-management) | چرخه پرونده، مهلت پاسخ و ثبت مالی | Transition Policy | [ADR](../c4-team-lead-21-40/images/21-chargeback-dispute-management/ADR.md) |
+| 22 | [گردش کار احراز هویت مشتری](../c4-team-lead-21-40/README.md#22-kyc-case-management) | ارکستراسیون بررسی هویت، تصمیم نسخه‌دار و داده حساس | Policy Evaluator | [ADR](../c4-team-lead-21-40/images/22-kyc-case-management/ADR.md) |
+| 23 | [حواله بین‌المللی و تبدیل ارز](../c4-team-lead-21-40/README.md#23-cross-border-remittance) | Quote زمان‌دار، FX، مسیر تسویه و نتیجه نامعلوم | Payout State Policy | [ADR](../c4-team-lead-21-40/images/23-cross-border-remittance/ADR.md) |
+| 24 | [موتور محاسبه مالیات و صدور فاکتور](../c4-team-lead-21-40/README.md#24-tax-and-invoice-calculation-engine) | قانون نسخه‌دار، rounding و بازتولید تاریخی | Rounding Policy | [ADR](../c4-team-lead-21-40/images/24-tax-invoicing-engine/ADR.md) |
+| 25 | [سامانه حق دسترسی مبتنی بر قرارداد](../c4-team-lead-21-40/README.md#25-contract-entitlement-service) | مجوز مبتنی بر محصول، مصرف سهمیه و تغییر قرارداد | Quota Guard | [ADR](../c4-team-lead-21-40/images/25-contract-entitlement-service/ADR.md) |
+| 26 | [سامانه رخداد حسابرسی چندمستاجری](../c4-team-lead-21-40/README.md#26-multi-tenant-audit-log) | تمامیت رخداد، جست‌وجو و retention | Integrity Sealer | [ADR](../c4-team-lead-21-40/images/26-multi-tenant-audit-log/ADR.md) |
+| 27 | [هماهنگ‌سازی حذف داده شخصی](../c4-team-lead-21-40/README.md#27-privacy-erasure-orchestration) | Data inventory، حذف توزیع‌شده و اثبات تکمیل | Erasure Policy | [ADR](../c4-team-lead-21-40/images/27-privacy-erasure-orchestration/ADR.md) |
+| 28 | [پردازش سند و استخراج متن](../c4-team-lead-21-40/README.md#28-document-ingestion-and-ocr) | پردازش فایل سنگین، صف چندمرحله‌ای و کیفیت | Result Aggregator | [ADR](../c4-team-lead-21-40/images/28-document-ingestion-and-ocr/ADR.md) |
+| 29 | [مخزن Artifact نرم‌افزاری](../c4-team-lead-21-40/README.md#29-software-artifact-registry) | Content addressability، تغییرناپذیری و زنجیره تأمین | Reference Guard | [ADR](../c4-team-lead-21-40/images/29-software-artifact-registry/ADR.md) |
+| 30 | [سامانه مدیریت تنظیمات توزیع‌شده](../c4-team-lead-21-40/README.md#30-distributed-configuration-service) | نسخه تنظیمات، پخش سریع و سازگاری rollout | Generation Resolver | [ADR](../c4-team-lead-21-40/images/30-distributed-config-service/ADR.md) |
+| 31 | [سرویس هماهنگی قفل و Lease توزیع‌شده](../c4-team-lead-21-40/README.md#31-distributed-lock-and-lease-coordination) | Linearizability، fencing و تحمل partition | Lease Transition Policy | [ADR](../c4-team-lead-21-40/images/31-distributed-lock-coordination/ADR.md) |
+| 32 | [پلتفرم بررسی و تعدیل محتوا](../c4-team-lead-21-40/README.md#32-content-moderation-platform) | پردازش ناهم‌زمان، تصمیم نسخه‌دار و صف انسانی | Decision Policy | [ADR](../c4-team-lead-21-40/images/32-content-moderation-platform/ADR.md) |
+| 33 | [پلتفرم پیشنهاد شخصی‌سازی‌شده](../c4-team-lead-21-40/README.md#33-personalized-recommendation-platform) | Candidate retrieval، ranking و تازگی ویژگی‌ها | Eligibility Filter | [ADR](../c4-team-lead-21-40/images/33-personalized-recommendation-platform/ADR.md) |
+| 34 | [پلتفرم ذخیره‌سازی اشیای توزیع‌شده](../c4-team-lead-21-40/README.md#34-distributed-object-storage-platform) | Multipart upload، durability و metadata consistency | Durability Guard | [ADR](../c4-team-lead-21-40/images/34-object-storage-platform/ADR.md) |
+| 35 | [پلتفرم مهاجرت Schema دیتابیس](../c4-team-lead-21-40/README.md#35-database-schema-migration-platform) | Online migration، Backfill و سازگاری چندنسخه‌ای | Stage Transition Policy | [ADR](../c4-team-lead-21-40/images/35-database-schema-migration-platform/ADR.md) |
+| 36 | [پلتفرم مدیریت Incident و On-call](../c4-team-lead-21-40/README.md#36-incident-management-platform) | Deduplication هشدار، هماهنگی پاسخ و timeline | Escalation Policy | [ADR](../c4-team-lead-21-40/images/36-incident-management-platform/ADR.md) |
+| 37 | [پلتفرم پردازش جریان رویداد](../c4-team-lead-21-40/README.md#37-stream-processing-platform) | Event time، checkpoint، replay و اثر نهایی یکتا | Window State Engine | [ADR](../c4-team-lead-21-40/images/37-stream-processing-platform/ADR.md) |
+| 38 | [مدیریت چرخه گواهی و mTLS](../c4-team-lead-21-40/README.md#38-certificate-lifecycle-platform) | صدور و چرخش امن گواهی، ابطال و continuity | Issuance Policy | [ADR](../c4-team-lead-21-40/images/38-certificate-lifecycle-platform/ADR.md) |
+| 39 | [پلتفرم DNS مدیریت‌شده](../c4-team-lead-21-40/README.md#39-managed-dns-platform) | کنترل تغییر Zone، توزیع authoritative و TTL | Record Set Validator | [ADR](../c4-team-lead-21-40/images/39-managed-dns-platform/ADR.md) |
+| 40 | [پلتفرم خرید سازمانی و تأمین‌کننده](../c4-team-lead-21-40/README.md#40-supplier-procurement-platform) | استعلام قیمت، مناقصه نسخه‌دار و تصمیم چندمرحله‌ای | Submission Policy | [ADR](../c4-team-lead-21-40/images/40-supplier-procurement-platform/ADR.md) |
 
 **تمرین‌های ۴۱ تا ۷۰**
 
@@ -79,6 +79,8 @@
 ## 01 API Gateway and Rate Limiting
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/01-api-gateway/ADR.md)
 
 **درگاه متمرکز API و محدودسازی نرخ** — معماری توزیع‌شده
 
@@ -237,6 +239,8 @@ Component انتخاب‌شده: `Rate Limiter`.
 ## 02 Multi Tenant Identity and Authorization
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/02-tenant-identity/ADR.md)
 
 **هویت و مجوز چندمستاجری سازمانی** — امنیت و جداسازی داده
 
@@ -399,6 +403,8 @@ Component انتخاب‌شده: `Policy Evaluator`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/03-feature-flags/ADR.md)
+
 **سامانه Feature Flag و انتشار تدریجی قابلیت** — معماری قابلیت و انتشار
 
 ### صورت مسئله
@@ -549,6 +555,8 @@ Component انتخاب‌شده: `Version Policy`.
 ## 04 Distributed Job Scheduler
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/04-job-scheduler/ADR.md)
 
 **زمان‌بند توزیع‌شده و اجرای قابل اعتماد Job** — هم‌زمانی و قابلیت بازیابی
 
@@ -704,6 +712,8 @@ Component انتخاب‌شده: `Lease Manager`.
 ## 05 Reliable Webhook Delivery
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/05-webhook-delivery/ADR.md)
 
 **پلتفرم انتشار Webhook قابل اعتماد** — یکپارچه‌سازی غیرهم‌زمان
 
@@ -864,6 +874,8 @@ Component انتخاب‌شده: `Signature Service`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/06-chat/ADR.md)
+
 **سامانه پیام‌رسان لحظه‌ای سازمانی** — ارتباط لحظه‌ای و ترتیب رویداد
 
 ### صورت مسئله
@@ -1014,6 +1026,8 @@ Component انتخاب‌شده: `Sequence Allocator`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/07-collaboration/ADR.md)
+
 **سامانه ویرایش هم‌زمان سند** — هم‌زمانی و سازگاری نهایی
 
 ### صورت مسئله
@@ -1163,6 +1177,8 @@ Component انتخاب‌شده: `CRDT Merge Engine`.
 ## 08 Video Streaming Platform
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/08-video-streaming/ADR.md)
 
 **پلتفرم پردازش و پخش ویدئو** — پردازش غیرهم‌زمان و تحویل محتوا
 
@@ -1324,6 +1340,8 @@ Component انتخاب‌شده: `Transcode Engine`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/09-search-index/ADR.md)
+
 **سامانه جست‌وجو و نمایه‌سازی سازمانی** — مدل خواندن و سازگاری نهایی
 
 ### صورت مسئله
@@ -1480,6 +1498,8 @@ Component انتخاب‌شده: `Version Guard`.
 ## 10 Change Data Capture Pipeline
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/10-cdc-pipeline/ADR.md)
 
 **خط لوله تغییرات داده و CDC سازمانی** — پردازش جریان و تکامل Schema
 
@@ -1641,6 +1661,8 @@ Component انتخاب‌شده: `Schema Validator`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/11-smart-meter/ADR.md)
+
 **سامانه اندازه‌گیری هوشمند مصرف و صورتحساب** — IoT و پردازش داده حجیم
 
 ### صورت مسئله
@@ -1801,6 +1823,8 @@ Component انتخاب‌شده: `Interval Calculator`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/12-ride-dispatch/ADR.md)
+
 **سامانه تخصیص لحظه‌ای سفر و راننده** — پردازش مکانی و هم‌زمانی
 
 ### صورت مسئله
@@ -1960,6 +1984,8 @@ Component انتخاب‌شده: `Candidate Ranker`.
 ## 13 Payment Orchestration Platform
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/13-payment-orchestration/ADR.md)
 
 **سامانه هماهنگ‌سازی پرداخت چنددرگاهی** — طراحی تراکنش بین سیستم‌ها
 
@@ -2129,6 +2155,8 @@ Component انتخاب‌شده: `Payment State Policy`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/14-settlement-payout/ADR.md)
+
 **سامانه تسویه و واریز پذیرندگان** — پردازش دسته‌ای مالی و حسابرسی
 
 ### صورت مسئله
@@ -2285,6 +2313,8 @@ Component انتخاب‌شده: `Net Amount Calculator`.
 ## 15 Bank Loan Origination Workflow
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/15-loan-origination/ADR.md)
 
 **سامانه تشکیل پرونده و ارزیابی وام بانکی** — گردش کار و تصمیم‌گیری نسخه‌دار
 
@@ -2447,6 +2477,8 @@ Component انتخاب‌شده: `Credit Policy Engine`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/16-aml-monitoring/ADR.md)
+
 **سامانه پایش تراکنش و کشف الگوهای پول‌شویی** — پردازش جریان و بررسی پرونده
 
 ### صورت مسئله
@@ -2606,6 +2638,8 @@ Component انتخاب‌شده: `Scenario Engine`.
 
 <div dir="rtl">
 
+[ADR-0001 — سند تصمیم معماری](images/17-open-banking/ADR.md)
+
 **سامانه مدیریت رضایت و دسترسی Open Banking** — امنیت، رضایت و کنترل دسترسی
 
 ### صورت مسئله
@@ -2758,6 +2792,8 @@ Component انتخاب‌شده: `Consent Evaluator`.
 ## 18 Digital Document Signing Workflow
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/18-digital-signature/ADR.md)
 
 **سامانه گردش کار امضای دیجیتال اسناد** — امنیت، شواهد و نسخه‌پذیری
 
@@ -2914,6 +2950,8 @@ Component انتخاب‌شده: `Integrity Verifier`.
 ## 19 Multi Region Backup and Recovery
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/19-backup-recovery/ADR.md)
 
 **سامانه هماهنگ‌سازی پشتیبان‌گیری و بازیابی چندمنطقه‌ای** — قابلیت بازیابی و مدیریت بحران
 
@@ -3075,6 +3113,8 @@ Component انتخاب‌شده: `Backup Integrity Verifier`.
 ## 20 Multi Warehouse Inventory Reservation
 
 <div dir="rtl">
+
+[ADR-0001 — سند تصمیم معماری](images/20-warehouse-reservation/ADR.md)
 
 **سامانه رزرو موجودی چندانباره و تخصیص کالا** — تراکنش توزیع‌شده و جبران خطا
 
